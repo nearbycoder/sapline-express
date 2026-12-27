@@ -1050,6 +1050,11 @@ dialog::backdrop {
   background: #060e19e6;
   backdrop-filter: blur(6px);
 }
+/* Avoid re-blurring a full browser window for each frame of the film. */
+#cinema::backdrop {
+  background: #060e19f2;
+  backdrop-filter: none;
+}
 .dialog-bar,
 .media-bar,
 #lightbox .turn {
