@@ -22,10 +22,10 @@ for (let i = 0; i < 22; i++) {
   $('#fireflies').append(mote)
 }
 const pausePrints = () => {
+  const covered = document.hidden || !!document.querySelector('dialog[open]')
   for (const e of all('.rail img,#fireflies i')) {
     const out = e.closest('.rail,.scene').getBoundingClientRect()
-    e.style.animationPlayState =
-      document.hidden || out.bottom < 0 || out.top > innerHeight ? 'paused' : 'running'
+    e.style.animationPlayState = covered || out.bottom < 0 || out.top > innerHeight ? 'paused' : 'running'
   }
 }
 if ('IntersectionObserver' in window) {
@@ -96,6 +96,7 @@ for (const button of all('.next,.prev'))
 $('#enlarge').onclick = (e) => {
   e.preventDefault()
   lightbox.showModal()
+  pausePrints()
   view(current)
 }
 document.addEventListener('keydown', (e) => {
@@ -104,6 +105,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowLeft') view(current - 1)
 })
 for (const dialog of [lightbox, cinema]) {
+  dialog.addEventListener('close', pausePrints)
   dialog.querySelector('.exit').onclick = () => dialog.close()
   dialog.addEventListener('click', (e) => {
     if (e.target !== dialog) return
@@ -189,7 +191,10 @@ catalogue().catch(() => {
 })
 
 const film = $('#film')
-let height = innerWidth < 1050 || navigator.connection?.saveData ? 720 : 1080
+// Choose for the window at the moment of playback. A manual selection
+// always wins, including on the next viewing after a rotation.
+const defaultHeight = () => (innerWidth < 1050 || navigator.connection?.saveData ? 720 : 1080)
+let height, selectedHeight
 const track = film.textTracks[0]
 let captionPreference = false
 try {
@@ -231,7 +236,8 @@ film.onerror = () => {
 }
 for (const b of all('[data-height]'))
   b.onclick = () => {
-    if (height !== +b.dataset.height) switchFilm(+b.dataset.height)
+    selectedHeight = +b.dataset.height
+    if (height !== selectedHeight) switchFilm(selectedHeight)
   }
 for (const button of all('[data-watch]')) {
   button.addEventListener('click', (e) => {
@@ -239,7 +245,8 @@ for (const button of all('[data-watch]')) {
     e.preventDefault()
     quiet()
     cinema.showModal()
-    switchFilm(height, true)
+    pausePrints()
+    switchFilm(selectedHeight ?? defaultHeight(), true)
   })
 }
 cinema.onclose = () => {

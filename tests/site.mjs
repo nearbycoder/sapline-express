@@ -153,6 +153,7 @@ async function movie(touch, full) {
         showing: f.textTracks[0]?.mode,
         paused: f.paused,
         frames: f.getVideoPlaybackQuality?.().totalVideoFrames,
+        dropped: f.getVideoPlaybackQuality?.().droppedVideoFrames,
       }
     })
   await click('[data-watch]')
@@ -160,6 +161,13 @@ async function movie(touch, full) {
   const start = await movie()
   assert(Math.abs(start.duration - 54.3) < 0.05)
   assert.equal(start.width, touch ? 1280 : 1920)
+  assert(
+    await p
+      .locator('.rail img,#fireflies i')
+      .evaluateAll(
+        (nodes) => nodes.length > 0 && nodes.every((n) => n.style.animationPlayState === 'paused'),
+      ),
+  )
   if (start.showing !== 'showing') await click('#captions')
   await p.waitForFunction(() => document.getElementById('film').textTracks[0]?.cues?.length === 24)
   assert.equal((await movie()).showing, 'showing')
@@ -190,6 +198,28 @@ async function movie(touch, full) {
   await p.waitForFunction(
     () => document.getElementById('film').paused && !document.getElementById('film').getAttribute('src'),
   )
+  await p.waitForFunction(() => document.querySelector('#fireflies i').style.animationPlayState === 'running')
+  await p.close()
+}
+
+async function resizeBeforePlayback() {
+  const p = await b.open({ home: true, width: 1280, height: 720 })
+  const start = async (width) => {
+    await p.locator('[data-watch]').first().click()
+    await p.waitForFunction(() => document.querySelector('#film').currentTime > 0.1)
+    assert.equal(await p.locator('#film').evaluate((v) => v.videoWidth), width)
+    await p.keyboard.press('Escape')
+    await p.waitForFunction(() => !document.querySelector('#film').getAttribute('src'))
+  }
+  await p.setViewportSize({ width: 390, height: 844 })
+  await start(1280)
+  await p.setViewportSize({ width: 1280, height: 720 })
+  await start(1920)
+  await p.locator('[data-watch]').first().click()
+  await p.locator('[data-height="720"]').click()
+  await p.keyboard.press('Escape')
+  await p.waitForFunction(() => !document.querySelector('#film').getAttribute('src'))
+  await start(1280)
   await p.close()
 }
 
@@ -225,6 +255,7 @@ try {
   if (!process.argv.includes('--skip-movie')) {
     const full = process.argv.includes('--full')
     for (const touch of [true, false]) await movie(touch, full)
+    if (!full) await resizeBeforePlayback()
     console.log('Both film renditions, captions and player passed')
   }
   assert.deepEqual(b.errors, [])
