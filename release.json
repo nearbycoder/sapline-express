@@ -1,0 +1,29 @@
+{
+  "title": "Sapline Express",
+  "slug": "sapline-express",
+  "play": "play/",
+  "repo": "https://github.com/nearbycoder/sapline-express",
+  "cover": "art/departure.webp",
+  "screenshots": [
+    "press/first.webp",
+    "press/bud.webp",
+    "press/workshop.webp",
+    "press/summer.webp",
+    "press/signals.webp",
+    "press/autumn.webp",
+    "press/winter.webp",
+    "press/lanterns.webp"
+  ],
+  "trailer": "press/trailer.mp4",
+  "trailer720": "press/trailer-720.mp4",
+  "poster": "press/poster.webp",
+  "captions": "press/trailer.en.vtt",
+  "transcript": "press/transcript.txt",
+  "voice": "sound/oren-1.mp3",
+  "voiceText": "Well, I never. We’ve grown a station!",
+  "voiceName": "Oren Thimble",
+  "wasm": "play/game.wasm",
+  "upgrades": "upgrades.json",
+  "upgradeCount": 88,
+  "tagline": "Run a tiny railway inside a living tree."
+}

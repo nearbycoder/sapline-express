@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#101d28" />
+    <meta
+      name="description"
+      content="Play Sapline Express. Lay tracks and send miniature brass trains through a living tree. An original, free, single-player railway game."
+    />
+    <link rel="icon" href="../art/crest.webp" />
+    <link rel="preload" href="../art/grove.webp" as="image" />
+    <link rel="preload" href="game.wasm" as="fetch" crossorigin />
+    <link rel="stylesheet" href="../type.css" />
+    <link rel="stylesheet" href="game.css" />
+    <title>Play Sapline Express</title>
+  </head>
+  <body>
+    <div id="loading">
+      <img src="../art/engine-0.webp" width="160" alt="" /><strong>Sapline Express</strong
+      ><span id="load-status">Warming the boiler…</span
+      ><noscript>Enable JavaScript and WebAssembly to run this railway.</noscript>
+    </div>
+    <main id="game" aria-label="Sapline Express railway" hidden>
+      <canvas id="world" aria-hidden="true"></canvas>
+      <div id="stops" role="group" aria-label="Stations"></div>
+      <button id="switch" data-act="start">
+        <span class="lever"></span><span class="knob"></span><span class="call">Flip switch</span>
+      </button>
+      <button id="tend" data-act="plant" hidden aria-labelledby="objective"></button>
+      <header id="hud">
+        <div class="brand">
+          <img alt="" src="../art/crest.webp" /><strong>Sapline <i>Express</i></strong>
+        </div>
+        <button id="bank" data-act="shop">
+          <img alt="" src="../art/sap.webp" /><span
+            ><small><span class="full-sap">Golden </span>sap</small><strong id="money">0</strong></span
+          >
+        </button>
+        <button id="market" data-act="market">
+          <img alt="" id="hot-icon" src="../art/wagon-1.webp" /><span
+            ><small>In demand</small><strong id="hot">Sap</strong></span
+          >
+        </button>
+        <button id="season" data-act="season">
+          <span><small id="chapter">Growth ring I</small><strong id="season-name">Spring</strong></span
+          ><span id="growth"></span>
+        </button>
+        <div id="system">
+          <button id="mute" data-act="mute" class="round" aria-label="Mute sound"></button>
+          <button id="speed" data-act="speed" class="round">
+            <span id="pace">1×</span><span class="sr-only"> game speed. Change speed</span>
+          </button>
+          <button id="pause" data-act="pause" class="round" aria-label="Pause and settings"></button>
+        </div>
+      </header>
+      <section id="camera" aria-label="Map controls">
+        <button data-act="zoom-in" aria-label="Zoom in">+</button
+        ><button data-act="zoom-fit">Fit<span class="sr-only"> whole map</span></button
+        ><button data-act="zoom-out" aria-label="Zoom out">−</button>
+      </section>
+      <div id="notice" hidden role="status"></div>
+      <div id="voice" hidden role="status"></div>
+      <div id="bottom">
+        <button id="guide" class="paper" data-act="guide">
+          <img id="friend" alt="" src="../art/oren-0.webp" />
+          <span class="note"
+            ><small id="eyebrow">Oren · Conductor</small><strong id="objective">The first train</strong
+            ><span id="hint">Flip the red switch to send the sap home.</span
+            ><span class="meter"><i id="progress"></i></span
+          ></span>
+          <span id="go" aria-hidden="true">›</span>
+        </button>
+        <nav id="actions" aria-label="Railway controls">
+          <button data-act="routes" id="routes">
+            <img src="../art/fork.webp" alt="" /><span>Routes</span>
+          </button>
+          <button data-act="undo" id="undo">
+            <span class="undo-arrow" aria-hidden="true">↶</span><span>Undo</span>
+          </button>
+          <button data-act="bell" id="bell">
+            <img src="../art/bell.webp" alt="" /><span id="bell-label">Whistle</span>
+          </button>
+          <button data-act="shop" id="shop">
+            <img src="../art/tools.webp" alt="" /><span>Workshop</span><i hidden></i>
+          </button>
+          <button data-act="jobs" id="jobs">
+            <img src="../art/ticket.webp" alt="" /><span>Services</span><i hidden></i>
+          </button>
+          <button data-act="book" id="book"><img src="../art/book.webp" alt="" /><span>Journal</span></button>
+        </nav>
+        <div id="routing" class="panel" hidden>
+          <strong id="pick-label"></strong><button data-act="suggest" class="solid">Best fit</button
+          ><button data-act="cancel">Cancel</button>
+        </div>
+      </div>
+      <div id="gamepad" hidden></div>
+    </main>
+    <dialog id="desk" aria-labelledby="desk-title"></dialog>
+    <input type="file" accept=".json,application/json" id="import" hidden />
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
