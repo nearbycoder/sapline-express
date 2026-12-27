@@ -1,6 +1,6 @@
 # Release verification
 
-These are reproducible checks on the shipped game, including scripted runs. Timings are simulation time at normal speed. They exclude the time a person might spend reading, deciding or pausing. They are useful for comparing strategies and identifying stalls. They are not measurements from a group of human playtesters.
+These are reproducible checks on the shipped game. Timings use scripted play at normal simulation speed to compare strategies and identify stalls. A person may spend longer reading, deciding or pausing.
 
 ## Reproduce
 
@@ -47,6 +47,8 @@ The survey repeats each of seven approaches on the same 16 map numbers for **112
 | Occasional visits every 44 seconds after the opening | 33.32–36.98 | 7,205–7,546 | 26–31 |
 
 The three slower styles use Best fit and may enable relaxed deadlines after two failed services. Their decision interval shortens for the interactive finale. A separate untended test starts after the first delivery, leaves the railway for a day and earns 3,272–4,148 sap across the sample. The base limit credits two hours at quarter speed. It leaves the first new route and all season choices to the player.
+
+For wider coverage, run `npm run survey -- --all-layouts`. This takes a representative of every combination of the 49-step and 35-step layout offsets, plus map zero, using the same 246 maps for all seven strategies. All **1,722** complete runs reached free build with a valid save. The managed routes finished in 12.07–19.88 minutes and bought their first part in 16–20 seconds. Casual runs took 15.87–24.72 minutes. The one-boiler strategy finished even on its slowest map in 51.22 minutes. This survey covers every geometry, with a sample of the possible cargo rotations and demands.
 
 ## Browser coverage
 

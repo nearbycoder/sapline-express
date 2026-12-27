@@ -6,7 +6,11 @@ import { F, A, Q } from '../site/play/bindings.js'
 import { create, play, policies } from './timetable.mjs'
 import { ordinary } from './ordinary.mjs'
 
-const seeds = [0, 1, 5, 8, 37, 49, 75, 103, 115, 134, 176, 245, 606, 2038, 12257, 99999]
+// 245 is the joint period of the horizontal and vertical offsets. Vary
+// the high digits too, so the longer run also includes different markets.
+const seeds = process.argv.includes('--all-layouts')
+  ? Array.from({ length: 246 }, (_, i) => i + 245 * ((i * 17) % 403))
+  : [0, 1, 5, 8, 37, 49, 75, 103, 115, 134, 176, 245, 606, 2038, 12257, 99999]
 const r = await create()
 const worst = Array(F.Count + 1).fill(0)
 for (let seed = 0; seed <= 99999; seed++) {
@@ -26,6 +30,7 @@ for (const policy of Object.keys(policies)) {
   for (const seed of seeds) {
     const { r, stats } = await play(policy, seed)
     assert.equal(r.s[F.Phase], F.Free)
+    assert(r.valid(r.snapshot()))
     assert.equal(r.s[F.Assist], 0)
     assert.equal(stats.bud, 2.6)
     assert(stats.buy >= 15 && stats.buy <= 40)

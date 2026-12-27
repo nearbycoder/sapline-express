@@ -37,7 +37,7 @@ Sound begins with your first gesture. Some browsers require a click, tap or key 
 
 ## Keep a copy
 
-The browser saves after edits and every eight seconds. **Pause → Save & resume** exports a JSON ticket or imports one after validation and confirmation. Imports open paused. Restarting or importing keeps a backup. A second tab that detects a conflicting save stops writing. Export before clearing site data, changing browsers or leaving private browsing.
+The browser saves after edits and every eight seconds. **Pause → Save & resume** exports a JSON ticket or imports one after validation and confirmation. Imports open paused. Restarting or importing keeps a backup. A second tab that detects a conflicting save stops writing. If local saving is unavailable, you can still play, restore a backup within the tab and export your file. Export before clearing site data, changing browsers or leaving private browsing.
 
 Active trains earn at 25% speed for up to two hours away. Night mail doubles that rate and Long rest extends the cap to four hours. The return ticket shows the time credited and earnings. Paused games, timed services and the last journey wait for you.
 
