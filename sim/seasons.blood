@@ -1,0 +1,235 @@
+namespace sim
+
+// There is no wall-clock gate. Grow a station by bringing its threshold
+// home and tending the previous bud. Rings never spend this progress.
+priv fn gate(id: i32) -> i32 {
+    match id {
+        2 => 1, 3 => 22, 4 => 0, 5 => 146, 6 => 390,
+        7 => 0, 8 => 520, 9 => 1200, 10 => 0, 11 => 1280, 12 => 2900, _ => 0
+    }
+}
+priv fn goal(s: [i32]) -> i32 {
+    match s[Season] { 0 => 110, 1 => 760, 2 => 2140, _ => 5500 }
+}
+priv fn stations(s: [i32]) -> i32 { lo(Count, (s[Season] + 1) * 3) }
+priv fn grow(mut s: [i32]) {
+    if s[Phase] != Running || s[Grown] >= stations(s) { return }
+    let id = s[Grown] + 1
+    if s[SeasonMade] < gate(id) || !connected(s, id - 1) { return }
+    s[Grown] = id
+    let a = ix(id)
+    s[a + Hold + id.to_u64()] = 2
+    s[a + Queue] = 2
+    s[a + Refill] = 20
+    s[a + Ready] = 5
+    if s[AutoRoute] == 1 {
+        let dest = suggest(s, id)
+        if dest >= 0 { let _ok = lay(mut s, id, dest, 0) }
+    }
+}
+
+// @service Morning mail | Bring loads of any kind home. | loads | 22 | 65
+// @service Cider supper | Bring apples home from the fruit market. | apples | 8 | 65
+// @service Visiting hours | Hand freight from a train to a second station. | transfers | 8 | 65
+// @service Six shoes | Get beetle passengers to Heartwood. | beetles | 14 | 80
+// @service Head to tail | Send trains out with every space taken. Try Full dispatch. | full trains | 20 | 75
+// @service Trading day | Bring all six kinds of freight home. | kinds | 6 | 60
+// @service Over the gorge | Complete runs of more than 280 paces. Try a trestle. | long runs | 14 | 90
+// @service Packed lunch | Reach home with freight from two or more origins aboard. | mixed trains | 9 | 90
+// @service Market rush | Sell loads that match the market's top demand. | hot loads | 30 | 100
+// @service Twelve lights | Bring a load from every station home. | stations | 12 | 100
+// @service Switch dance | Take a different switch arm from the previous departure. | changes | 16 | 90
+// @service Midnight chorus | Deliver freight home while a whistle rush is active. | rush loads | 95 | 100
+
+// @service Penny post | A Swift must bring transferred loads home on a final leg of at most 220 paces. | relayed | 20 | 100
+// @service Pendulum | Alternate departures 10 times in a row at one fork. The first flip sets the stop. | in a row | 10 | 100
+// @service Across the clouds | Send a Bison carrying at least five loads over a trestle. | crossings | 6 | 100
+// @service Vanishing point | Bring mixed-origin loads home through a tunnel. Each train counts once. | trains | 8 | 100
+// @service Spring bouquet | Bring rain and pollen home together aboard a Porter. | bouquets | 4 | 120
+// @service Firefly ball | In whistle rushes deliver residents, then beetles, then fruit. Repeat twice more. | steps | 9 | 120
+
+priv fn quota(job: i32) -> i32 {
+    match job {
+        1 => 22, 2 => 8, 3 => 8, 4 => 14, 5 => 20, 6 => 6,
+        7 => 14, 8 => 9, 9 => 30, 10 => 12, 11 => 16, 12 => 95, 13 => 20, 14 => 10, 15 => 6, 16 => 8, 17 => 4, _ => 9
+    }
+}
+priv fn duration(job: i32) -> i32 {
+    Hz * (match job {
+        1 | 2 | 3 => 65, 4 => 80, 5 => 75, 6 => 60,
+        7 | 8 | 11 => 90, 17 | 18 => 120, _ => 100
+    })
+}
+priv fn prize(s: [i32], job: i32) -> i32 {
+    let p: i32 = match (job - 1) / 3 { 0 => 120, 1 => 600, 2 => 1900, _ => 5200 }
+    if (s[Badges] & flag(job)) != 0 { p = p / 4 }
+    p * (100 + add(s, Wax, 50) + s[Tune + 7] * 5) / 100 + s[Season] * add(s, Family, 20)
+}
+priv fn accept(mut s: [i32], job: i32) -> i32 {
+    if s[Phase] != Running && s[Phase] != Free { return 1 }
+    if job < 0 || job > 18 || (job > stations(s) && s[Phase] != Free) { return 1 }
+    if job > 0 && s[Service] > 0 { return 2 }
+    if job > 0 && job <= 12 && network(s) < (job - 1) / 3 * 3 + 2 { return 3 }
+    s[ChallengeStop] = 0
+    s[Service] = job
+    s[Work] = 0
+    s[Marks] = 0
+    s[Prize] = 0
+    s[WorkTime] = if job == 0 { 0 } else { duration(job) }
+    if job > 0 && has(s, Dawn) && s[Gate + Home] == 0 {
+        s[Rush] = hi(s[Rush], 300)
+        s[Gate + Home] = 600
+    }
+    0
+}
+priv fn progress(mut s: [i32], job: i32, amount: i32) {
+    if s[Service] != job { return }
+    if job == 6 || job == 10 {
+        s[Marks] |= flag(amount)
+        s[Work] = count_bits(s[Marks])
+    } else {
+        s[Work] += amount
+    }
+    if s[Work] < quota(job) { return }
+    let reward = prize(s, job)
+    s[Prize] = reward
+    credit(mut s, reward)
+    s[Challenges] = cap(s[Challenges], 1)
+    s[Badges] |= flag(job)
+    if job > 12 {
+        s[Keepsakes] |= flag(job - 12)
+        s[Charm] = job - 12
+    }
+    s[Book + job.to_u64()] = cap(s[Book + job.to_u64()], 1)
+    if job <= 12 && (job - 1) / 3 == s[Season] { s[Won] = job }
+    s[Service] = 0
+    s[WorkTime] = 0
+}
+priv fn winner(s: [i32]) -> i32 {
+    let best = 1i32
+    for id in 2..=s[Grown] {
+        if s[ix(id) + Volume] > s[ix(best) + Volume] { best = id }
+    }
+    best
+}
+priv fn can_ring(s: [i32]) -> i32 {
+    if s[Phase] != Running { return 1 }
+    if network(s) < stations(s) { return 2 }
+    if s[Won] == 0 { return 3 }
+    if s[SeasonMade] < goal(s) { return 4 }
+    if post_count(s) < post_goal(s) { return 5 }
+    0
+}
+// Each stop has set aside one last local consignment for Pip. A full
+// yard offers it the next free space. Ordinary production waits while
+// the network empties, so even a single overloaded trunk can recover.
+priv fn light_windows(mut s: [i32]) {
+    s[Phase] = Lanterns
+    s[Stamps] = 0
+    for id in 1..=s[Grown] { s[ix(id) + Flush] = 1 }
+}
+priv fn collecting(s: [i32]) -> bool {
+    s[Phase] == Lanterns && s[Stamps] != 8190
+}
+priv fn seal(mut s: [i32], school: i32) -> i32 {
+    let reason = can_ring(s)
+    if reason != 0 { return reason }
+    let w = winner(s)
+    let i = s[Season].to_u64()
+    s[Rings + i] = w
+    s[RingTo + i] = target(s, w)
+    s[Season] += 1
+    s[Postmarks] = 0
+    s[Paired] = 0
+    let _choice = choose_school(mut s, school)
+    s[Extra] = 0
+    s[SeasonMade] = 0
+    s[SeasonLoads] = 0
+    s[SeasonTime] = 0
+    s[SeasonTrips] = 0
+    s[Service] = 0
+    s[WorkTime] = 0
+    s[Won] = 0
+    s[Prize] = 0
+    s[Work] = 0
+    s[History] = 0
+    s[Frost] = 0
+    if has(s, Dawn) { s[Rush] = hi(s[Rush], 300) }
+    for id in 1..=s[Grown] {
+        let a = ix(id)
+        s[a + Volume] = 0
+        s[a + SeasonHome] = 0
+    }
+    if s[Season] == 4 {
+        light_windows(mut s)
+    } else { grow(mut s) }
+    0
+}
+
+// A final call from every branch, then a player-operated outbound train.
+// The choice changes its stops, its epilogue and a free-build advantage.
+priv fn checkpoint(s: [i32], n: i32) -> i32 {
+    if n == 0 { return 0 }
+    if n == 4 { return 13 }
+    if s[Choice] == 1 { return match n { 1 => 1, 2 => 7, _ => 12 } }
+    if s[Choice] == 2 { return match n { 1 => 5, 2 => 9, _ => 10 } }
+    match n { 1 => 4, 2 => 8, _ => 11 }
+}
+priv fn final_action(mut s: [i32], v: i32) -> i32 {
+    if s[Phase] == Lanterns {
+        if s[Stamps] != 8190 { return 2 }
+        s[Phase] = Boarding
+        return 0
+    }
+    if s[Phase] == Boarding {
+        if v < 1 || v > 3 { return 3 }
+        s[Choice] = v
+        s[Phase] = Outbound
+        s[Stop] = 0
+        s[Journey] = 0
+        return 0
+    }
+    if s[Phase] == Outbound {
+        if s[Journey] != 0 || v != checkpoint(s, s[Stop] + 1) { return 4 }
+        s[Journey] = 60
+        return 0
+    }
+    if s[Phase] == Planting {
+        if s[Journey] > 0 || v != s[Germ] + 1 { return 5 }
+        s[Germ] += 1
+        s[Journey] = match s[Germ] { 1 => 30, 2 => 44, _ => 90 }
+        return 0
+    }
+    if s[Phase] == Ending {
+        s[Phase] = Free
+        s[Grove] = s[Choice]
+        s[Journey] = 0
+        s[History] = 0
+        return 0
+    }
+    if s[Phase] == Free && v == 0 {
+        if network(s) < Count { return 6 }
+        light_windows(mut s)
+        s[Stop] = 0
+        s[Choice] = 0
+        s[Germ] = 0
+        s[Service] = 0
+        s[WorkTime] = 0
+        return 0
+    }
+    1
+}
+priv fn story_tick(mut s: [i32]) {
+    if s[Journey] <= 0 { return }
+    s[Journey] -= 1
+    if s[Journey] > 0 { return }
+    if s[Phase] == Outbound {
+        s[Stop] += 1
+        if s[Stop] == 4 { s[Phase] = Planting }
+    } else if s[Phase] == Planting && s[Germ] == 3 {
+        s[Phase] = Ending
+        s[Endings] |= flag(s[Choice])
+        if s[Letter] > 0 { s[Album] |= flag(s[Letter]) }
+        if s[FinishTime] == 0 { s[FinishTime] = s[PlayTime] }
+    }
+}

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101d29" />
+    <title>Sapline Express · A little railway in a living tree</title>
+    <meta
+      name="description"
+      content="Run a tiny railway inside a living tree. Grow new stations, tune brass engines and help a seed catch the last train. A free single-player browser game."
+    />
+    <link rel="canonical" href="https://nearbycoder.github.io/sapline-express/" />
+    <meta property="og:title" content="Sapline Express" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:description"
+      content="Run a tiny railway inside a living tree. Play free in your browser."
+    />
+    <meta property="og:url" content="https://nearbycoder.github.io/sapline-express/" />
+    <meta property="og:image" content="https://nearbycoder.github.io/sapline-express/art/departure.webp" />
+    <meta
+      property="og:image:alt"
+      content="Oren the mouse leans from a brass locomotive hauling two shining tanks of sap."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="art/crest.webp" />
+    <link rel="preload" as="image" href="art/departure.webp" />
+    <link rel="preload" as="font" type="font/woff2" href="fonts/rye-latin-400-normal.woff2" crossorigin />
+    <link rel="stylesheet" href="type.css" />
+    <link rel="stylesheet" href="home.css" />
+    <script type="module" src="home.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#play">Skip to the game</a>
+    <header class="mast" id="top">
+      <nav class="wrap" aria-label="Main">
+        <a href="#top" class="brand" aria-label="Sapline Express home"
+          ><img alt="" src="art/crest.webp" width="60" height="45" /><span>Sapline <em>Express</em></span></a
+        >
+        <div class="links">
+          <a href="#journey">The game</a>
+          <a href="#timetable">Timetable</a>
+          <a href="#guide">Field guide</a>
+          <a href="#credits">Credits</a>
+          <a class="source" href="https://github.com/nearbycoder/sapline-express"
+            >Source <span aria-hidden="true">↗</span></a
+          >
+        </div>
+      </nav>
+    </header>
+    <main>
+      <section class="departure" aria-labelledby="title">
+        <div class="scene">
+          <img
+            class="train"
+            src="art/departure.webp"
+            alt="Oren, a mouse in a conductor’s cap, leans out of a brass locomotive as it follows a timber trestle around a glowing tree."
+            fetchpriority="high"
+            width="1672"
+            height="941"
+          />
+          <div id="fireflies" aria-hidden="true"></div>
+        </div>
+        <div class="wrap starting">
+          <div class="invitation">
+            <div class="frill" aria-hidden="true"><i></i><img src="art/crest.webp" alt="" /><i></i></div>
+            <h1 id="title">Sapline <em>Express</em></h1>
+            <p>Run a tiny railway inside a living tree.</p>
+            <div class="actions">
+              <a id="play" class="ticket primary" href="play/"
+                ><img alt="" src="art/ticket.webp" /><span>Play now</span></a
+              >
+              <a class="ticket watch" href="press/trailer-720.mp4" data-watch
+                ><span class="play-arrow" aria-hidden="true"></span> Watch trailer</a
+              >
+            </div>
+            <div class="fine"><span>Free</span><span>Single player</span><span>Local saves</span></div>
+          </div>
+        </div>
+      </section>
+      <div class="rail" aria-hidden="true">
+        <div>
+          <img src="art/engine-0.webp" alt="" /><img src="art/wagon-1.webp" alt="" /><img
+            src="art/wagon-2.webp"
+            alt=""
+          /><img src="art/wagon-5.webp" alt="" />
+        </div>
+      </div>
+      <section id="journey" class="paper" aria-labelledby="story-title">
+        <div class="wrap spread">
+          <article>
+            <small>Oren Thimble · Conductor</small>
+            <h2 id="story-title">The train came back with a bud.</h2>
+            <p>
+              When Oren sent the first two barrels of sap home, he hadn’t counted on growing a station. Now
+              there’s a queue at the ticket window. A beetle is asking for six seats.
+            </p>
+            <p>
+              Flip a switch and see what sprouts. Lay track between the hollows, give a busy line a bigger
+              engine and bring a little rain down to the roots.
+            </p>
+            <p>
+              Each season, the wood keeps a ring of your busiest line. Every old train still runs. And
+              something in Oren’s ticket punch has started whistling back.
+            </p>
+            <button class="sound-bite" data-voice="oren-1">
+              <img src="art/oren-1.webp" alt="" /><span
+                ><b>Hear Oren</b> <span aria-hidden="true">▷</span
+                ><small>“Well, I never. We’ve grown a station!”</small></span
+              >
+            </button>
+          </article>
+          <figure id="album" aria-label="Game screenshots">
+            <a href="press/summer.webp" id="enlarge">
+              <img
+                id="still"
+                src="press/summer.webp"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                alt="Six stations exchange freight by trestle and siding as a whistle rush begins."
+              />
+              <span class="expand" aria-hidden="true">⤢</span
+              ><span class="visually-hidden">Open larger screenshot</span>
+            </a>
+            <figcaption class="turn" aria-live="polite">
+              <button type="button" class="round prev" aria-label="Previous screenshot">‹</button>
+              <div><small class="folio">04 / 08</small><b class="caption">A whistle over Sixpence</b></div>
+              <button type="button" class="round next" aria-label="Next screenshot">›</button>
+            </figcaption>
+            <div id="pips"></div>
+          </figure>
+        </div>
+      </section>
+      <section class="canopy" id="timetable" aria-labelledby="board-title">
+        <div class="wrap schedule">
+          <div class="preamble">
+            <img src="art/stop-0.webp" width="204" height="166" loading="lazy" alt="" />
+            <small>Heartwood station</small>
+            <h2 id="board-title">The timetable</h2>
+            <p>Six departures. Six tiny boots. Oren left his ticket punch on the desk.</p>
+            <div class="punches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="visually-hidden" id="counter" role="status">No tickets punched</span>
+          </div>
+          <div class="board paper">
+            <div class="schedule-heading">
+              <small>Time</small><small>From</small><small>Carrying</small
+              ><small class="punch-label">Punch</small>
+            </div>
+            <div id="departures">
+              <button>
+                <time>06:10</time><img alt="" src="art/stop-1.webp" loading="lazy" /><b>Honeytap</b
+                ><span>Golden sap</span><i></i>
+              </button>
+              <button>
+                <time>07:35</time><img alt="" src="art/stop-2.webp" loading="lazy" /><b>Nook Row</b
+                ><span>Residents</span><i></i>
+              </button>
+              <button>
+                <time>09:20</time><img alt="" src="art/stop-3.webp" loading="lazy" /><b>Pippin</b
+                ><span>Apples</span><i></i>
+              </button>
+              <button>
+                <time>12:45</time><img alt="" src="art/stop-4.webp" loading="lazy" /><b>Rainwell</b
+                ><span>Rainwater</span><i></i>
+              </button>
+              <button>
+                <time>16:05</time><img alt="" src="art/stop-5.webp" loading="lazy" /><b>Sixpence</b
+                ><span>Beetles</span><i></i>
+              </button>
+              <button>
+                <time>18:30</time><img alt="" src="art/stop-6.webp" loading="lazy" /><b>Sunbell</b
+                ><span>Pollen</span><i></i>
+              </button>
+            </div>
+            <div class="ledger">
+              <img loading="lazy" src="art/punch.webp" alt="" />
+              <p id="board-note" aria-live="polite">Choose a departure to punch its ticket.</p>
+            </div>
+            <div id="sixth" hidden>
+              <div class="passenger">
+                <img alt="" src="art/beetle-1.webp" />
+                <div>
+                  <small>Special departure · 06:06</small>
+                  <h3>The six-boot salute</h3>
+                  <p>“A beetle bought six tickets. One for each of his boots.”</p>
+                  <button class="speak" data-voice="oren-4">
+                    Hear Oren <span aria-hidden="true">▷</span>
+                  </button>
+                </div>
+              </div>
+              <a class="ticket primary" href="play/?seed=606">Play timetable 00606</a>
+              <p class="assurance">
+                A different map to try. If you already have a save, you’ll get to choose which timetable to
+                keep.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="paper field" id="guide" aria-labelledby="field-title">
+        <div class="wrap">
+          <div class="guide-intro">
+            <img src="art/book.webp" alt="" loading="lazy" width="98" height="102" />
+            <div>
+              <small>Conductor’s pocket guide</small>
+              <h2 id="field-title">Working the line</h2>
+            </div>
+          </div>
+          <div class="apart">
+            <div class="teach">
+              <h3>From sap to seed</h3>
+              <ol>
+                <li>
+                  <b>Follow the lanterns.</b> A number above a platform counts waiting loads. Tap a bud, then
+                  a destination. A train earns sap when the load reaches Heartwood.
+                </li>
+                <li>
+                  <b>Pick a way to grow.</b> Run short locals, send heavy trains over trestles or deliver
+                  rain, pollen and beetles in order. Test changes in the workshop. Returns pay the full price.
+                </li>
+                <li>
+                  <b>Make a ring.</b> Finish a service, connect the stops and fill the growth gauge. After
+                  four seasons, every station has something to send on the last journey.
+                </li>
+                <li>
+                  <b>Stay a little longer.</b> Free build opens six gold services. Earn heirlooms to wear on a
+                  new map or take a letter from Pip for an extra challenge on each ring.
+                </li>
+              </ol>
+            </div>
+            <div class="manual">
+              <h3>Under the bonnet</h3>
+              <p>
+                88 parts on eight branches, plus 30 repeat levels on each. Leaf through the workshop
+                catalogue.
+              </p>
+              <div class="catalog" id="catalog">
+                <label for="branches">Branch</label>
+                <select id="branches">
+                  <option>Motive power</option>
+                </select>
+                <div class="part" aria-live="polite">
+                  <img id="part-img" alt="" src="art/engine-0.webp" loading="lazy" />
+                  <div>
+                    <small id="serial">01 of 11</small>
+                    <h4 id="part">Copper boiler</h4>
+                    <p id="details">All engines gain 20 speed points. A local starts at 100.</p>
+                  </div>
+                </div>
+                <div class="turn">
+                  <button id="part-prev" class="round" aria-label="Previous part">‹</button>
+                  <a href="play/" class="under">Try it in the game</a>
+                  <button id="part-next" class="round" aria-label="Next part">›</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fold">
+            <details open>
+              <summary>Controls</summary>
+              <dl>
+                <dt>Touch or mouse</dt>
+                <dd>
+                  Tap or click to choose a stop, then another to lay track. Use Best fit for a suggestion. All
+                  actions work without dragging.
+                </dd>
+                <dt>Keyboard</dt>
+                <dd>
+                  Tab or arrows to move. Enter or Space to select. Esc goes back. Use U for Workshop, R for
+                  Routes, T for Services, B for Whistle and Z to undo.
+                </dd>
+                <dt>Standard gamepad</dt>
+                <dd>
+                  D-pad or left stick to move. A selects, B backs out, X whistles and Y opens the workshop.
+                  Bumpers step through controls. Start pauses.
+                </dd>
+              </dl>
+            </details>
+            <details>
+              <summary>Sound and assistance</summary>
+              <p>
+                Open Pause, then Sound &amp; assistance. Adjust music, rail effects and voices separately.
+                Turn on captions, high contrast, reduced motion or slow play. Relaxed services remove
+                deadlines and keep all rewards.
+              </p>
+            </details>
+            <details>
+              <summary>Saving and starting again</summary>
+              <p>
+                Progress stays in this browser. Use Pause → Save &amp; resume to export or restore a file. New
+                timetable keeps a backup. Map 0 is the story map.
+              </p>
+              <p>
+                Active trains earn at quarter speed for up to two hours away, with upgrades to half speed and
+                four hours. Paused trains, special services and the last journey wait for you.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="last-stop" aria-label="Play Sapline Express">
+        <img src="art/engine-0.webp" loading="lazy" alt="" />
+        <h2>All aboard.</h2>
+        <div class="actions">
+          <a class="ticket primary" href="play/"><img alt="" src="art/ticket.webp" /><span>Play now</span></a>
+          <a class="ticket watch" href="press/trailer-720.mp4" data-watch
+            ><span class="play-arrow" aria-hidden="true"></span> Watch trailer</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer id="credits">
+      <div class="wrap">
+        <div>
+          <h2>Credits</h2>
+          <p>
+            A game by <a href="https://github.com/nearbycoder">nearbycoder</a>, made with Codex and
+            <a href="https://blood-lang.org/">Blood</a>.
+          </p>
+          <p>
+            Original illustrations made with OpenAI ImageGen. Oren and Pip’s voices, rail sounds and the score
+            were made with OpenAI Sound. Lettering in Rye, Fraunces and Barlow Semi Condensed.
+          </p>
+        </div>
+        <nav aria-label="Credits">
+          <a href="https://github.com/nearbycoder/sapline-express">Source &amp; licenses ↗</a>
+          <a href="https://buymeacoffee.com/nearbycoder">Buy me a coffee ↗</a>
+          <a href="press/transcript.txt">Trailer transcript</a>
+          <a href="#top">Back to the top ↑</a>
+        </nav>
+      </div>
+    </footer>
+    <dialog id="cinema" aria-labelledby="film-title">
+      <div class="dialog-bar">
+        <h2 id="film-title">Gameplay trailer</h2>
+        <button class="round exit" aria-label="Close trailer">×</button>
+      </div>
+      <video id="film" preload="none" controls playsinline poster="press/poster.webp">
+        <track kind="captions" label="English" srclang="en" src="press/trailer.en.vtt" />
+      </video>
+      <div class="media-bar">
+        <div id="quality" role="group" aria-label="Video quality">
+          <button data-height="720">720p</button><button data-height="1080">1080p</button>
+        </div>
+        <button id="captions" aria-pressed="false">CC English</button>
+        <a href="press/transcript.txt" target="_blank" rel="noopener">Transcript</a>
+        <a class="watch-file" href="press/trailer.mp4">MP4</a>
+      </div>
+      <p id="film-error" role="alert" hidden>
+        Playback failed. Try the other quality or open the MP4 directly.
+      </p>
+    </dialog>
+    <dialog id="lightbox" aria-label="Game screenshot">
+      <button class="round exit" aria-label="Close screenshot">×</button>
+      <img id="large" alt="" />
+      <div class="turn" aria-live="polite">
+        <button class="round prev" aria-label="Previous screenshot">‹</button>
+        <div><small class="folio"></small><b class="caption"></b></div>
+        <button class="round next" aria-label="Next screenshot">›</button>
+      </div>
+    </dialog>
+    <div id="pad-hint" hidden>D-pad to move · A to select · B to close</div>
+    <p role="status" id="media-status" class="visually-hidden"></p>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+Sapline Express · Original game media
+Copyright 2026 nearbycoder, where applicable
+
+To the extent nearbycoder holds the relevant rights, the original illustrations,
+sprites, dialogue, voice performances, music, rail effects, title art, trailer,
+captions, transcript and gameplay recordings are available under the Creative
+Commons Attribution 4.0 International license (CC BY 4.0).
+
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Suggested credit
+Sapline Express by nearbycoder, CC BY 4.0
+https://github.com/nearbycoder/sapline-express
+
+Keep the attribution and license link and indicate changes when redistributing.
+Artwork was created with OpenAI ImageGen. The original instrumental score,
+character voices, narration and sound effects were created with OpenAI Sound.
+The credits identify the fictional speakers. No endorsement is implied.
+
+Game and production code is distributed under MIT. Font files retain their
+SIL Open Font License 1.1 notices in fonts/. The Blood runtime retains the
+notices in licenses/blood/. Those licenses apply independently.

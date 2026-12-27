@@ -1,0 +1,356 @@
+// Public workshop text is kept with the rules. Each foundation splits into
+// two chains. A part can be returned at full price along with its descendants.
+// @branch Motive power | Carry more or fly down a short line.
+// @branch Switchbox | Split traffic and let the clock do the work.
+// @branch Track & timber | Bridge gaps and tunnel through the heartwood.
+// @branch Platforms | Sort freight and clear bottlenecks.
+// @branch Market | Follow demand and collect delivery bonuses.
+// @branch Wild neighbours | Bring beetles, rain and flowers together.
+// @branch Bell tower | Time a whistle rush or entrust it to a keeper.
+// @branch Heartwood | Cultivate permanent rings and sleepy services.
+namespace sim
+
+// Tier one opens in spring. Interleaved lines form two visible paths.
+// @part Copper boiler | All engines gain 20 speed points. A local starts at 100.
+priv const Boiler: i32 = 0
+// @part Red swift | Unlock the Swift. +72 speed, one less space, instant reload on short runs.
+priv const Swift: i32 = 1
+// @part Double coupling | Add one wagon space to every train.
+priv const Couple: i32 = 2
+// @part Needle valves | Lines up to 220 paces gain 36 speed. Short hops shine.
+priv const Needle: i32 = 3
+// @part Iron bison | Unlock the Bison. Four more spaces at a cost of 25 speed.
+priv const Bison: i32 = 4
+// @part Flywheel | Every third departure runs at 60 extra speed, including its return.
+priv const Wheel: i32 = 5
+// @part Banking engine | A Bison carrying at least five gains 50 speed.
+priv const Banking: i32 = 6
+// @part Leaf courier | Unlock the Courier. +48 speed and +55% fares on long runs.
+priv const Courier: i32 = 7
+// @part Bellows tender | Full trains return in half the time.
+priv const Bellows: i32 = 8
+// @part Racing plates | A Swift finishing a short trip earns 3 sap per crate at either end of a transfer.
+priv const Racing: i32 = 9
+// @part Winter firebox | Add two spaces and ignore the speed penalty from winter frost.
+priv const Firebox: i32 = 10
+
+// @part Forked tongue | Lay a second track at any stop. Flip its lever to choose the next departure.
+priv const Fork: i32 = 11
+// @part Tick-tock | Alternate the two tracks on every trip with the 1:1 schedule.
+priv const Tick: i32 = 12
+// @part Night signal | Turn on ghost routes to see where the next train will go and how long it takes.
+priv const Ghost: i32 = 13
+// @part Long-short | Unlock a 2:1 schedule. Two trips on the main, one on the siding.
+priv const Ratio: i32 = 14
+// @part Queue reader | Unlock the Clear schedule. Each train picks the quieter platform.
+priv const Quiet: i32 = 15
+// @part Water clock | Flip both ways on the 10-second clock, even if a train is still out.
+priv const Clockwork: i32 = 16
+// @part Red flag | Divert a train from a crowded stop to a clearer siding, even on manual.
+priv const Divert: i32 = 17
+// @part Brass relay | Turn on auto-routing. Each new bud connects to a nearby open station.
+priv const Architect: i32 = 18
+// @part Split dividend | Earn 5 sap whenever a train takes a different arm from last time.
+priv const Dividend: i32 = 19
+// @part Bell linkage | Unlock the Rush schedule. Take the siding during a bell rush and the main otherwise.
+priv const Linkage: i32 = 20
+// @part Yardmaster | Turn on auto-fleet to pick an engine by cargo, distance and queue at departure.
+priv const Yardmaster: i32 = 21
+
+// @part Oak sleepers | Extend ordinary track from 280 to 330 paces.
+priv const Oak: i32 = 22
+// @part High trestle | Enable bridge construction across gaps up to 530 paces.
+priv const Bridge: i32 = 23
+// @part Brass rail | All ordinary track grants 15 speed points.
+priv const Brass: i32 = 24
+// @part Span cables | Each bridge can carry two more spaces per train.
+priv const Cables: i32 = 25
+// @part Graft tunnel | Convert a station to express tunnels. Cross any gap at two thirds of its length.
+priv const Tunnel: i32 = 26
+// @part Crown viaduct | Build trestles of any length. Long trestles add 24 speed.
+priv const Viaduct: i32 = 27
+// @part Root lining | Tunnels cross in half the original distance. Steam glows blue inside.
+priv const Lining: i32 = 28
+// @part Toll house | Earn 4 sap per crate crossing a bridge, even on transfers.
+priv const Toll: i32 = 29
+// @part Ballast lift | Tunnel trains always return empty in 12 ticks.
+priv const Lift: i32 = 30
+// @part Canopy view | Bridge trains carrying beetles pay an extra 8 sap per passenger.
+priv const View: i32 = 31
+// @part Echo bore | Every fourth tunnel arrival pays an echo fare of 10 sap per crate.
+priv const Echo: i32 = 32
+
+// @part Wide planks | Expand every waiting platform from 8 to 14 spaces.
+priv const Plank: i32 = 33
+// @part Parcel shelf | Unlock Full dispatch. Wait up to four seconds for a full load.
+priv const Pack: i32 = 34
+// @part Mail sorter | Unlock Transfer dispatch. Forward connecting customers first.
+priv const Sort: i32 = 35
+// @part Loading crane | Cut depot loading time from 14 ticks to 5.
+priv const Crane: i32 = 36
+// @part Green ticket | Unlock Local dispatch. Serve the origin station first.
+priv const Green: i32 = 37
+// @part Rush platform | At 8 waiting, add two spaces and leave immediately.
+priv const Relief: i32 = 38
+// @part Gold ticket | Unlock Market dispatch. Load today's favourite first.
+priv const Gold: i32 = 39
+// @part Freight loft | Double each platform's space. More room for long routes.
+priv const Loft: i32 = 40
+// @part Through fare | Pay 4 sap on each crate transferred between platforms.
+priv const Through: i32 = 41
+// @part Luggage lift | Trains feeding other stations travel back at double speed.
+priv const CargoLift: i32 = 42
+// @part Mixed carriage | Earn 9 extra sap for each distinct origin in a mixed train reaching home.
+priv const Mixed: i32 = 43
+
+// @part Honey scales | Increase the price of every sap barrel by 3.
+priv const Honey: i32 = 44
+// @part Market chalk | Forecast the next cargo in demand, 30 seconds ahead.
+priv const Chalk: i32 = 45
+// @part Window seats | Hollow residents pay 4 more sap each.
+priv const Seat: i32 = 46
+// @part Counteroffer | Ring the market bell to bring the next demand forward once per cycle.
+priv const Offer: i32 = 47
+// @part Cider press | Apples pay 5 extra sap. Apple stations fill 35% faster.
+priv const Press: i32 = 48
+// @part Gold rush | Lift the market premium from +75% to +150%.
+priv const Premium: i32 = 49
+// @part Rain check | Each rain delivery doubles apple income for the next 12 seconds.
+priv const Check: i32 = 50
+// @part Pair of the day | Yesterday's demand stays hot for the first 15 seconds of each new market.
+priv const Pair: i32 = 51
+// @part Food hamper | Apple and hollow shipments in the same train pay a 40 sap picnic bonus.
+priv const Picnic: i32 = 52
+// @part Futures | Pay a 12 sap advance per load of the next demand in its final five seconds.
+priv const Futures: i32 = 53
+// @part Royal charter | Each shipment of all six cargo kinds earns a 400 sap set bonus, then resets.
+priv const Charter: i32 = 54
+
+// @part Garden beds | Every hollow and orchard produces 25% faster.
+priv const Garden: i32 = 55
+// @part Beetle porter | Unlock the Porter. Two extra spaces and +40 speed at beetle stops.
+priv const Porter: i32 = 56
+// @part Rain barrels | Rain depots fill 40% faster. Water pays 3 more sap.
+priv const Rain: i32 = 57
+// @part Six little boots | Beetle fares rise by 6 and beetle platforms fill twice as fast.
+priv const Boots: i32 = 58
+// @part Pollen baskets | Every refill at a flower brings two loads of pollen instead of one.
+priv const Basket: i32 = 59
+// @part Firefly friends | A Porter picks up a tip of 8 sap for every beetle or resident aboard.
+priv const Friends: i32 = 60
+// @part Morning dew | Deliver pollen to speed rain and sap production by 70% for 10 seconds.
+priv const Dew: i32 = 61
+// @part Moth lantern | A beetle delivered home shaves 1 second off the whistle cooldown.
+priv const Moth: i32 = 62
+// @part Wildflower path | Porters collect nectar at every flower. +4 spaces and +35 speed there.
+priv const Nectar: i32 = 63
+// @part Colony car | Porters dispatch with at least six spaces. A full one earns 35 sap.
+priv const Colony: i32 = 64
+// @part Pollination | Pollen delivery instantly creates two new apples at every connected orchard.
+priv const Bloom: i32 = 65
+
+// @part Lark whistle | A whistle rush lasts 12 seconds instead of 8.
+priv const Lark: i32 = 66
+// @part Bell keeper | Let Oren ring the whistle automatically whenever it is ready.
+priv const Keeper: i32 = 67
+// @part Tea break | Ring to restock one local load at each connected stop.
+priv const Tea: i32 = 68
+// @part Twin chimes | Reduce the whistle cycle from 40 to 30 seconds.
+priv const Chime: i32 = 69
+// @part Amber whistle | A rush adds 70% to home fares as well as speed.
+priv const Amber: i32 = 70
+// @part Echoing call | Every third whistle extends its own rush by 7 seconds.
+priv const Encore: i32 = 71
+// @part Pocket watch | Whistling during a service adds 2 seconds to the deadline.
+priv const Watch: i32 = 72
+// @part Station chorus | When the bell rings all docked trains leave without a loading delay.
+priv const Chorus: i32 = 73
+// @part Tailwind | Trains leaving in a rush carry two extra spaces.
+priv const Wind: i32 = 74
+// @part Dawn peal | Start each new season or special service with a free 15-second rush.
+priv const Dawn: i32 = 75
+// @part Bronze band | Whistles accelerate trains by 65% instead of 35% during a rush.
+priv const Band: i32 = 76
+
+// @part Wax seal | Claim 50% extra prize sap for special services.
+priv const Wax: i32 = 77
+// @part Sapwood | Sap stations produce 45% faster.
+priv const Sapwood: i32 = 78
+// @part Night mail | Offline trains work at half speed instead of one quarter.
+priv const Night: i32 = 79
+// @part Ring polish | Each permanent ring adds 10 more speed points to all trains.
+priv const Polish: i32 = 80
+// @part Old timetable | The winning station of each ring adds two more spaces to its trains.
+priv const HistoryCar: i32 = 81
+// @part Long rest | Raise the offline cap from two to four hours.
+priv const Restful: i32 = 82
+// @part Cross grain | Gain 40 speed on routes ending at a ring winner.
+priv const Grain: i32 = 83
+// @part Amber inlay | Deliveries from a ring winner pay an extra 12 sap per load.
+priv const Inlay: i32 = 84
+// @part Late sleeper | Cut the time it takes to produce any local cargo by a fifth.
+priv const Sleeper: i32 = 85
+// @part Family tree | Earn 20 extra sap for every permanent ring on each finished service or full arrival home.
+priv const Family: i32 = 86
+// @part Golden leaf | Unlock the Glasshouse. +32 speed, +1 space per ring and blossoms of steam.
+priv const Glass: i32 = 87
+
+priv fn parent(id: i32) -> i32 {
+    let col = id % 11
+    if col == 0 { return -1 }
+    if col <= 2 { return id - col }
+    id - 2
+}
+priv fn tier(id: i32) -> i32 {
+    lo(3, (id % 11) / 3)
+}
+priv fn cost(id: i32) -> i32 {
+    let base: i32 = match id % 11 {
+        0 => 72, 1 => 115, 2 => 135, 3 => 220, 4 => 280,
+        5 => 430, 6 => 900, 7 => 1400, 8 => 1850, 9 => 3900, _ => 5400
+    }
+    base + base * ((id / 11 * 3) % 8) / 12
+}
+priv fn quote(s: [i32], id: i32) -> i32 {
+    if s[Grove] > 0 { return 0 }
+    if id >= Parts {
+        let level = s[Tune + (id - Parts).to_u64()]
+        return tune_price(level)
+    }
+    cost(id)
+}
+priv fn can_fit(s: [i32], id: i32) -> i32 {
+    if id < 0 || id >= Parts + Branches || s[Phase] < Running { return 1 }
+    if id >= Parts {
+        if s[Tune + (id - Parts).to_u64()] >= 30 { return 2 }
+        if !has(s, (id - Parts) * 11 + 4) { return 4 }
+    } else {
+        if has(s, id) { return 2 }
+        if s[Season] < tier(id) { return 3 }
+        if parent(id) >= 0 && !has(s, parent(id)) { return 4 }
+    }
+    if s[Sap] < quote(s, id) { return 5 }
+    0
+}
+priv fn fit(mut s: [i32], id: i32) -> i32 {
+    let reason = can_fit(s, id)
+    if reason != 0 { return reason }
+    let price = quote(s, id)
+    s[Sap] -= price
+    if id >= Parts {
+        s[Tune + (id - Parts).to_u64()] += 1
+    } else {
+        s[Part + id.to_u64()] = 1
+        s[Purchases] += 1
+        if id == Keeper { s[AutoBell] = 1 }
+        if id == Ghost { s[Pigment] = 1 }
+    }
+    0
+}
+priv fn refundable(s: [i32], root: i32, id: i32) -> bool {
+    if !has(s, id) { return false }
+    let p = id
+    while p > root { p = parent(p) }
+    p == root
+}
+priv fn refund_value(s: [i32], root: i32) -> i32 {
+    let value = 0i32
+    for id in 0..Parts {
+        if refundable(s, root, id) {
+            value += cost(id)
+            if id % 11 == 4 {
+                for n in 0..s[Tune + (id / 11).to_u64()] { value += tune_price(n) }
+            }
+        }
+    }
+    if s[Grove] > 0 { return 0 }
+    value
+}
+priv fn take_out(mut s: [i32], root: i32) -> i32 {
+    if root < 0 || root >= Parts || !has(s, root) { return 1 }
+    let value = refund_value(s, root)
+    for id in 0..Parts {
+        if refundable(s, root, id) {
+            s[Part + id.to_u64()] = 0
+            s[Purchases] -= 1
+            if id % 11 == 4 { s[Tune + (id / 11).to_u64()] = 0 }
+        }
+    }
+    s[Sap] = cap(s[Sap], value)
+    if !has(s, Keeper) { s[AutoBell] = 0 }
+    if !has(s, Architect) { s[AutoRoute] = 0 }
+    if !has(s, Yardmaster) { s[AutoFleet] = 0 }
+    if !has(s, Ghost) { s[Pigment] = 0 }
+    for id in 1..=s[Grown] {
+        let a = ix(id)
+        if !has(s, Fork) { s[a + Alt] = 0; s[a + Arm] = 0 }
+        if !allowed(s, 0, s[a + Engine]) { s[a + Engine] = 0 }
+        if !allowed(s, 1, s[a + Policy]) { s[a + Policy] = 0 }
+        if !allowed(s, 2, s[a + Rule]) { s[a + Rule] = 0 }
+        if !allowed(s, 3, s[a + Grade]) { s[a + Grade] = 0 }
+    }
+    // No resurrection of a siding whose parts have just been sold.
+    s[History] = 0
+    0
+}
+
+// Save clicks without changing prices or bypassing prerequisite parts.
+// The first four kits are recipes. The other eight fit the remaining
+// season-appropriate parts of a branch in one transaction.
+// @kit Short hops | Light engines, quick loading and improved fares for residents.
+// @kit Heavy freight | Long trestles, more wagons and full-load dispatch.
+// @kit Wild pact | Rain, flowers and beetle traffic for the Porter.
+// @kit Clockwork | Automatic whistles, signal clocks, routing and fleet controls.
+priv fn recipe(kit: i32, id: i32) -> bool {
+    if kit == 0 { return id == Racing || id == Seat || id == Crane || id == Brass }
+    if kit == 1 { return id == Firebox || id == Pack || id == View || id == Toll || id == Viaduct }
+    if kit == 2 { return id == Bloom || id == Colony || id == Check || id == Moth }
+    if kit == 3 { return id == Yardmaster || id == Architect || id == Chime || id == Clockwork }
+    id / 11 == kit - 4
+}
+priv fn kit_part(s: [i32], kit: i32, id: i32) -> bool {
+    if kit < 0 || kit >= Branches + 4 || id < 0 || id >= Parts { return false }
+    if has(s, id) || tier(id) > s[Season] { return false }
+    if kit >= 4 { return recipe(kit, id) }
+    for tip in id..((id / 11 + 1) * 11) {
+        if !recipe(kit, tip) { continue }
+        let p = tip
+        while p > id { p = parent(p) }
+        if p == id { return true }
+    }
+    false
+}
+priv fn kit_price(s: [i32], kit: i32) -> i32 {
+    let n = -1i32
+    for i in 0..Parts {
+        if kit_part(s, kit, i) { n = hi(0, n) + quote(s, i) }
+    }
+    n
+}
+priv fn install_kit(mut s: [i32], kit: i32) -> i32 {
+    let price = kit_price(s, kit)
+    if price < 0 { return 1 }
+    if s[Sap] < price { return 5 }
+    for id in 0..Parts {
+        if kit_part(s, kit, id) { let _result = fit(mut s, id) }
+    }
+    0
+}
+priv fn batch_price(s: [i32], branch: i32, n: i32) -> i32 {
+    if branch < 0 || branch >= Branches || n < 1 || n > 30 { return -1 }
+    let start = s[Tune + branch.to_u64()]
+    if !has(s, branch * 11 + 4) || start + n > 30 { return -1 }
+    if s[Grove] > 0 { return 0 }
+    let cost = 0i32
+    for level in start..(start + n) { cost += tune_price(level) }
+    cost
+}
+priv fn tune_price(level: i32) -> i32 { 500 + 180 * level + 65 * level * level }
+priv fn tune_batch(mut s: [i32], branch: i32, n: i32) -> i32 {
+    let price = batch_price(s, branch, n)
+    if price < 0 { return 1 }
+    if price > s[Sap] { return 5 }
+    s[Sap] -= price
+    s[Tune + branch.to_u64()] += n
+    0
+}

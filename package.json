@@ -1,0 +1,33 @@
+{
+  "name": "sapline-express",
+  "version": "1.0.0",
+  "description": "A miniature railway in the rings of a living tree",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "test": "node --test tests/*.test.mjs",
+    "serve": "node scripts/serve.mjs",
+    "bench": "node tests/timetable.mjs",
+    "survey": "node tests/survey.mjs",
+    "stress": "node tests/rearrange.mjs",
+    "test:controls": "node tests/controls.mjs mouse keyboard pad phone compact landscape tablet",
+    "test:layout": "node tests/layout.mjs",
+    "test:web": "node tests/web.mjs",
+    "test:site": "node tests/site.mjs",
+    "test:browser": "npm run test:web && npm run test:site && npm run test:controls && npm run test:layout",
+    "media": "node scripts/media.mjs",
+    "media:check": "node scripts/check-media.mjs",
+    "screens": "node trailer/screens.mjs",
+    "clip": "node trailer/press.mjs",
+    "trailer": "node trailer/shoot.mjs && node trailer/mix.mjs && node trailer/text.mjs && node trailer/edit.mjs",
+    "check": "npm run build && npm test && npm run bench && npm run survey && npm run stress && npm run media:check && npm run test:browser",
+    "format": "prettier --write \"site/**/*.{js,css,html}\" \"scripts/*.mjs\" \"tests/*.mjs\" \"trailer/*.{mjs,html}\""
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}

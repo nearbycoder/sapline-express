@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.wasm binary
+*.png binary
+*.webp binary
+*.mp3 binary
+*.flac binary
+*.mp4 binary
+*.woff2 binary
+
+# Preserve the original spacing in the upstream font notices.
+site/fonts/*-OFL.txt whitespace=-blank-at-eol

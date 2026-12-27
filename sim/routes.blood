@@ -1,0 +1,230 @@
+// Track is a directed graph toward Heartwood. A second switch arm is a
+// genuine alternative path. Both arms participate in the cycle check.
+namespace sim
+
+priv fn equipment(group: i32, v: i32) -> i32 {
+    if v == 0 { return -1 }
+    match group {
+        0 => match v { 1 => Swift, 2 => Bison, 3 => Porter, 4 => Courier, 5 => Glass, _ => -2 },
+        1 => match v { 1 => Tick, 2 => Ratio, 3 => Clockwork, 4 => Quiet, 5 => Linkage, _ => -2 },
+        2 => match v { 1 => Pack, 2 => Sort, 3 => Green, 4 => Gold, _ => -2 },
+        3 => match v { 1 => Tunnel, 2 => Bridge, _ => -2 },
+        4 => match v { 1 => Ghost, 2 => Keeper, 3 => Architect, 4 => Yardmaster, _ => -2 },
+        _ => -2
+    }
+}
+priv fn allowed(s: [i32], group: i32, v: i32) -> bool {
+    let p = equipment(group, v)
+    p == -1 || (p >= 0 && has(s, p))
+}
+priv fn field(group: i32) -> u64 {
+    match group { 0 => Engine, 1 => Policy, 2 => Rule, _ => Grade }
+}
+priv fn reach(s: [i32]) -> i32 {
+    if has(s, Viaduct) || s[Phase] == Free { return 1200 }
+    if has(s, Bridge) { return 530 }
+    280 + add(s, Oak, 50)
+}
+priv fn track(s: [i32], id: i32, dest: i32) -> i32 {
+    let grade = s[ix(id) + Grade]
+    if grade == 1 && has(s, Tunnel) { return 1 }
+    if (grade == 2 || distance(s, id, dest) > 280 + add(s, Oak, 50)) && has(s, Bridge) { return 2 }
+    0
+}
+priv fn cyclic(s: [i32], id: i32, dest: i32) -> bool {
+    let seen = flag(0)
+    let pending = flag(dest)
+    for wave in 0..Count {
+        if (pending & flag(id)) != 0 { return true }
+        pending &= ~seen
+        if pending == 0 { return false }
+        seen |= pending
+        let next = 0i32
+        for i in 1..=s[Grown] {
+            if (pending & flag(i)) != 0 {
+                let a = ix(i)
+                if s[a + Out] > 0 { next |= flag(s[a + Out] - 1) }
+                if s[a + Alt] > 0 { next |= flag(s[a + Alt] - 1) }
+            }
+        }
+        pending = next
+    }
+    (pending & flag(id)) != 0
+}
+priv fn route_check(s: [i32], id: i32, dest: i32, alt: i32) -> i32 {
+    if id <= 0 || id > s[Grown] || dest < 0 || dest > s[Grown] || s[Phase] == Idle { return 1 }
+    let a = ix(id)
+    if id == dest { return 2 }
+    if !connected(s, dest) { return 3 }
+    if alt != 0 && (!has(s, Fork) || s[a + Out] == 0) { return 4 }
+    if alt != 0 && s[a + Out] == dest + 1 { return 5 }
+    if distance(s, id, dest) > reach(s) && s[a + Grade] != 1 { return 6 }
+    if cyclic(s, id, dest) { return 7 }
+    0
+}
+priv fn remember(mut s: [i32], id: i32) {
+    // Store settings only. Undo never rolls back time or paid freight.
+    for i in 0u64..32 { s[Past + 39 - i] = s[Past + 31 - i] }
+    s[Past] = id
+    for i in 0u64..7 { s[Past + i + 1] = s[ix(id) + i] }
+    s[History] = lo(5, s[History] + 1)
+}
+priv fn undo(mut s: [i32]) -> i32 {
+    if s[History] == 0 { return 1 }
+    let id = s[Past]
+    if id <= 0 || id > s[Grown] { return 1 }
+    let a = ix(id)
+    if s[Past + 1] == 0 {
+        for i in 1..=s[Grown] {
+            if s[ix(i) + Out] == id + 1 || s[ix(i) + Alt] == id + 1 { return 3 }
+        }
+    }
+    for i in 0u64..7 { s[a + i] = s[Past + i + 1] }
+    for i in 0u64..32 { s[Past + i] = s[Past + 8 + i] }
+    s[History] -= 1
+    0
+}
+priv fn lay(mut s: [i32], id: i32, dest: i32, alt: i32) -> i32 {
+    let a = ix(id)
+    if alt != 0 && dest == -1 && id > 0 && id <= s[Grown] {
+        remember(mut s, id)
+        s[a + Alt] = 0
+        s[a + Arm] = 0
+        s[a + Policy] = 0
+        return 0
+    }
+    let reason = route_check(s, id, dest, alt)
+    if reason != 0 { return reason }
+    remember(mut s, id)
+    if alt != 0 {
+        s[a + Alt] = dest + 1
+    } else {
+        if s[a + Alt] == dest + 1 { s[a + Alt] = s[a + Out] }
+        s[a + Out] = dest + 1
+        s[a + Arm] = 0
+    }
+    0
+}
+priv fn configure(mut s: [i32], id: i32, group: i32, v: i32) -> i32 {
+    if id <= 0 || id > s[Grown] || group < 0 || group > 3 || !allowed(s, group, v) { return 1 }
+    let a = ix(id)
+    if group == 1 && s[a + Alt] == 0 { return 2 }
+    remember(mut s, id)
+    s[a + field(group)] = v
+    if group == 0 { s[AutoFleet] = 0 }
+    0
+}
+priv fn flip(mut s: [i32], id: i32) -> i32 {
+    if id <= 0 || id > s[Grown] || s[ix(id) + Alt] == 0 { return 1 }
+    let a = ix(id)
+    remember(mut s, id)
+    s[a + Policy] = 0
+    s[a + Arm] = 1 - s[a + Arm]
+    0
+}
+priv fn pressure(s: [i32], dest: i32) -> i32 {
+    if dest == 0 { return 0 }
+    let a = ix(dest)
+    s[a + Queue] + s[a + Block] * 3
+}
+priv fn arm_for(s: [i32], id: i32) -> i32 {
+    let a = ix(id)
+    if s[a + Alt] == 0 { return 0 }
+    let p = pressure(s, s[a + Out] - 1)
+    let q = pressure(s, s[a + Alt] - 1)
+    if has(s, Divert) && hi(p, q) >= 8 && abs(p - q) >= 4 { return if p > q { 1 } else { 0 } }
+    match s[a + Policy] {
+        1 => s[a + Departures] % 2,
+        2 => (s[a + Departures] % 3) / 2,
+        3 => (s[Clock] / 200) % 2,
+        4 => if p == q { s[a + Departures] % 2 } else if p > q { 1 } else { 0 },
+        5 => if s[Rush] > 0 { 1 } else { 0 },
+        _ => s[a + Arm]
+    }
+}
+priv fn target(s: [i32], id: i32) -> i32 {
+    let a = ix(id)
+    if arm_for(s, id) == 1 { return s[a + Alt] - 1 }
+    s[a + Out] - 1
+}
+priv fn suggest(s: [i32], id: i32) -> i32 {
+    let best = -1i32
+    let score = 10000i32
+    for dest in 0..=s[Grown] {
+        if route_check(s, id, dest, 0) == 0 {
+            let cost = distance(s, id, dest) + pressure(s, dest) * 18 + distance(s, dest, 0) / 2
+            if cost < score {
+                best = dest
+                score = cost
+            }
+        }
+    }
+    best
+}
+priv fn fleet(s: [i32], id: i32, dest: i32) -> i32 {
+    let a = ix(id)
+    if s[AutoFleet] == 0 { return s[a + Engine] }
+    let k = kind(s, id)
+    if has(s, Porter) && (k == 5 || (k == 6 && has(s, Nectar))) { return 3 }
+    if s[a + Queue] >= 5 && has(s, Bison) { return 2 }
+    if distance(s, id, dest) > 280 && has(s, Courier) { return 4 }
+    if distance(s, id, dest) <= 220 && has(s, Swift) { return 1 }
+    if has(s, Glass) { return 5 }
+    0
+}
+priv fn platform(s: [i32]) -> i32 {
+    (8 + add(s, Plank, 6) + s[Tune + 3]) * (1 + add(s, Loft, 1))
+}
+priv fn spaces(s: [i32], id: i32, dest: i32, engine: i32) -> i32 {
+    let k = kind(s, id)
+    let n = 2 + s[ix(id) + Foster] + add(s, Couple, 1) + add(s, Firebox, 2)
+    n += rings_for(s, id) * (1 + add(s, HistoryCar, 2))
+    if s[Rush] > 0 { n += add(s, Wind, 2) }
+    if s[ix(id) + Queue] >= 8 { n += add(s, Relief, 2) }
+    if track(s, id, dest) == 2 { n += add(s, Cables, 2) }
+    if engine == 1 { n -= 1 }
+    if engine == 2 { n += 4 }
+    if engine == 3 {
+        if k == 5 { n += 2 }
+        if k == 6 { n += add(s, Nectar, 4) }
+        if has(s, Colony) { n = hi(n, 6) }
+    }
+    if engine == 5 { n += s[Season] }
+    hi(n, 1)
+}
+priv fn speed(s: [i32], id: i32, dest: i32, e: i32, amount: i32) -> i32 {
+    let a = ix(id)
+    let d = distance(s, id, dest)
+    let t = track(s, id, dest)
+    let v = 100 + add(s, Boiler, 20) + s[Tune] * 4
+    if s[Grove] == 1 { v += 75 }
+    v += s[Season] * (7 + add(s, Polish, 10))
+    if d <= 220 { v += add(s, Needle, 36) }
+    if s[a + Alt] != 0 { v += s[Tune + 1] * 5 }
+    if t == 0 { v += add(s, Brass, 15) } else { v += s[Tune + 2] * 5 }
+    if t == 2 && d > 330 { v += add(s, Viaduct, 24) }
+    if dest != 0 && rings_for(s, dest) > 0 { v += add(s, Grain, 40) }
+    if s[a + Departures] % 3 == 2 { v += add(s, Wheel, 60) }
+    if e == 1 { v += 72 }
+    if e == 2 {
+        v -= 25
+        if amount >= 5 { v += add(s, Banking, 50) }
+    }
+    if e == 3 {
+        if kind(s, id) == 5 { v += 40 }
+        if kind(s, id) == 6 { v += add(s, Nectar, 35) }
+    }
+    if e == 4 { v += 48 }
+    if e == 5 { v += 32 }
+    if s[Frost] > 0 && !has(s, Firebox) { v -= 20 }
+    if s[Rush] > 0 { v = v * (135 + add(s, Band, 30)) / 100 }
+    hi(40, v)
+}
+priv fn travel(s: [i32], id: i32, dest: i32, e: i32, amount: i32) -> i32 {
+    let v = speed(s, id, dest, e, amount)
+    let d = distance(s, id, dest)
+    if track(s, id, dest) == 1 {
+        d = if has(s, Lining) { d / 2 } else { d * 2 / 3 }
+    }
+    hi(12, 4 + (d * 18) / v)
+}

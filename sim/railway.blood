@@ -1,0 +1,274 @@
+// Sole command and inspection boundary. No generated bindings contain prices,
+// timers, unlock conditions, dispatch decisions or reward calculations.
+namespace sim
+
+priv fn tick(mut s: [i32], away: bool) {
+    s[Clock] = (s[Clock] + 1) % 86400000
+    if !away { s[PlayTime] = cap(s[PlayTime], 1) }
+    if s[Phase] >= Boarding && s[Phase] <= Ending {
+        story_tick(mut s)
+        return
+    }
+    s[SeasonTime] = cap(s[SeasonTime], 1)
+    if s[Gate + Home] > 0 { s[Gate + Home] -= 1 }
+    if s[Bonus] > 0 { s[Bonus] -= 1 }
+    if s[BonusTime] > 0 { s[BonusTime] -= 1 }
+    if s[Bell] > 0 { s[Bell] -= 1 }
+    if s[Rush] > 0 { s[Rush] -= 1 }
+    if s[AutoBell] == 1 && s[Bell] == 0 { let _bell = ring_bell(mut s) }
+    if s[Season] == 3 && s[SeasonTime] % 1200 == 900 { s[Frost] = 300 }
+    if s[Frost] > 0 { s[Frost] -= 1 }
+    s[OrderTime] -= 1
+    if s[OrderTime] == 0 { market(mut s, false) }
+    if s[Service] != 0 && s[Assist] == 0 {
+        s[WorkTime] -= 1
+        if s[WorkTime] == 0 {
+            s[Prize] = -s[Service]
+            s[Service] = 0
+        }
+    }
+    for id in 1..=s[Grown] { advance(mut s, id) }
+    grow(mut s)
+}
+
+@export("game_init")
+pub fn game_init(mut s: [i32], seed: i32) -> i32 { reset(mut s, seed) }
+priv fn reset(mut s: [i32], seed: i32) -> i32 {
+    if s.len() != Size || seed < 0 || seed > 99999 { return 1 }
+    for i in 0u64..Size { s[i] = 0 }
+    s[Format] = Version
+    s[Seed] = seed
+    s[Order] = 1
+    s[NextOrder] = 2
+    s[OrderTime] = 600
+    s[Grown] = 1
+    s[Bell] = 440
+    let a = ix(1)
+    s[a + Out] = 1
+    s[a + Queue] = 2
+    s[a + Hold + 1] = 2
+    s[a + Refill] = 5500
+    0
+}
+@export("game_step")
+pub fn game_step(mut s: [i32], steps: i32) -> i32 {
+    if s.len() != Size || steps < 0 || steps > 144000 { return 1 }
+    if s[Phase] == Idle || s[Phase] == Ending { return 0 }
+    for i in 0..steps {
+        tick(mut s, false)
+        if s[Phase] == Ending { break }
+    }
+    0
+}
+priv fn offline_max(s: [i32]) -> i32 {
+    if s[Phase] != Running && s[Phase] != Free { return 0 }
+    if s[Service] != 0 { return 0 }
+    7200 + add(s, Restful, 7200)
+}
+priv fn offline_rate(s: [i32]) -> i32 { 25 + add(s, Night, 25) }
+@export("game_away")
+pub fn game_away(mut s: [i32], seconds: i32) -> i32 {
+    if s.len() != Size || seconds < 1 { return 0 }
+    let used = lo(offline_max(s), seconds)
+    let steps = used * Hz * offline_rate(s) / 100
+    for i in 0..steps { tick(mut s, true) }
+    used
+}
+
+// Command results: zero means performed. Nonzero commands are atomic refusals.
+// @action Start
+// @action Lay
+// @action Configure
+// @action Flip
+// @action Undo
+// @action Buy
+// @action Refund
+// @action Whistle
+// @action Toggle
+// @action Service
+// @action Seal
+// @action Finale
+// @action Market
+// @action Relax
+// @action AssistRoute
+// @action Rewind
+// @action School
+// @action Wear
+// @action Replay
+// @action Kit
+// @action Batch
+// @action PutAway
+@export("game_command")
+pub fn game_command(mut s: [i32], op: i32, a: i32, b: i32, c: i32) -> i32 {
+    if s.len() != Size { return 1 }
+    if op == 18 && (s[Phase] == Free || s[Reruns] > 0) {
+        if b < 0 || b > 3 { return 1 }
+        let album = s[Album]
+        let carry = s[Keepsakes]
+        let charm = s[Charm]
+        let reruns = s[Reruns]
+        let help = s[Assist]
+        let result = reset(mut s, a)
+        if result != 0 { return result }
+        s[Assist] = help
+        s[Keepsakes] = carry
+        s[Charm] = charm
+        s[Reruns] = cap(reruns, 1)
+        s[Letter] = b
+        s[Album] = album
+        return 0
+    }
+    if op == 17 { return wear(mut s, a) }
+    if op == 13 {
+        s[Assist] = if a == 0 { 0 } else { 1 }
+        return 0
+    }
+    if op == 0 && s[Phase] == Idle {
+        s[Phase] = Running
+        depart(mut s, 1)
+        return 0
+    }
+    if op == 11 { return final_action(mut s, a) }
+    if s[Phase] == Idle || (s[Phase] >= Boarding && s[Phase] <= Ending) { return 1 }
+    if op == 1 && a >= 1 && a <= s[Grown] { return lay(mut s, a, b, c) }
+    if op == 2 { return configure(mut s, a, b, c) }
+    if op == 3 { return flip(mut s, a) }
+    if op == 4 { return undo(mut s) }
+    if op == 5 { return fit(mut s, a) }
+    if op == 19 { return install_kit(mut s, a) }
+    if op == 20 { return tune_batch(mut s, a, b) }
+    if op == 21 { return put_away(mut s) }
+    if op == 6 { return take_out(mut s, a) }
+    if op == 7 { return ring_bell(mut s) }
+    if op == 8 && a >= 1 && a <= 4 && allowed(s, 4, a) {
+        let key = if a == 1 { Pigment } else { AutoBell + (a - 2).to_u64() }
+        s[key] = 1 - s[key]
+        return 0
+    }
+    if op == 9 { return accept(mut s, a) }
+    if op == 10 && a >= 0 && a <= 3 { return seal(mut s, a) }
+    if op == 16 { return choose_school(mut s, a) }
+    if op == 12 && has(s, Offer) && s[Override] == 0 {
+        market(mut s, true)
+        return 0
+    }
+    if op == 14 && a > 0 && a <= s[Grown] {
+        let best = suggest(s, a)
+        if best >= 0 { return lay(mut s, a, best, 0) }
+    }
+    if op == 15 && a >= 0 && a < Branches {
+        let at = Tune + a.to_u64()
+        if s[at] == 0 { return 1 }
+        s[at] -= 1
+        let value = quote(s, Parts + a)
+        s[Sap] = cap(s[Sap], value)
+        return 0
+    }
+    1
+}
+
+// @query Kind
+// @query X
+// @query Y
+// @query Length
+// @query RouteCheck
+// @query Suggested
+// @query Next
+// @query Spaces
+// @query Engine
+// @query Speed
+// @query Travel
+// @query Track
+// @query Platform
+// @query Reach
+// @query Connected
+// @query Goal
+// @query NextBud
+// @query MaxStops
+// @query Winner
+// @query Seal
+// @query Quota
+// @query Duration
+// @query Prize
+// @query Ticket
+// @query Parent
+// @query Tier
+// @query Quote
+// @query Fit
+// @query Return
+// @query Requires
+// @query Equipped
+// @query AwayMax
+// @query AwayRate
+// @query Checkpoint
+// @query Rings
+// @query Rate
+// @query Demand
+// @query ActiveArm
+// @query Removed
+// @query GhostTime
+// @query Workable
+// @query Expected
+// @query Forecast
+// @query KitPrice
+// @query KitPart
+// @query BatchPrice
+// @query PostGoal
+// @query PostCount
+@export("game_query")
+pub fn game_query(s: [i32], op: i32, a: i32, b: i32, c: i32) -> i32 {
+    if s.len() != Size || a < 0 || a > 100 || b < 0 || b > 100 || c < 0 || c > 100 { return -1 }
+    if op >= 0 && op <= 11 && a <= Count && b <= Count {
+        let dest = hi(0, target(s, a))
+        let e = fleet(s, a, dest)
+        let seats = spaces(s, a, dest, e)
+        let amount = lo(s[ix(a) + Queue], seats)
+        return match op {
+            0 => kind(s, a), 1 => pos_x(s, a), 2 => pos_y(s, a), 3 => distance(s, a, b),
+            4 => route_check(s, a, b, c), 5 => suggest(s, a), 6 => target(s, a),
+            7 => seats, 8 => e, 9 => speed(s, a, dest, e, amount), 10 => travel(s, a, dest, e, amount),
+            _ => track(s, a, b)
+        }
+    }
+    if op == 12 { return platform(s) }
+    if op == 13 { return reach(s) }
+    if op == 14 { return network(s) }
+    if op == 15 { return goal(s) }
+    if op == 16 { return if s[Grown] < stations(s) { gate(s[Grown] + 1) } else { goal(s) } }
+    if op == 17 { return stations(s) }
+    if op == 18 { return winner(s) }
+    if op == 19 { return can_ring(s) }
+    if op == 20 { return quota(a) }
+    if op == 21 { return duration(a) }
+    if op == 22 && a >= 1 && a <= 18 { return prize(s, a) }
+    if op == 23 { return fare(s, a) }
+    if op == 24 { return parent(a) }
+    if op == 25 { return tier(a) }
+    if op == 26 && a < Parts + Branches { return quote(s, a) }
+    if op == 27 { return can_fit(s, a) }
+    if op == 28 && a < Parts { return refund_value(s, a) }
+    if op == 29 { return equipment(a, b) }
+    if op == 30 { return if allowed(s, a, b) { 1 } else { 0 } }
+    if op == 31 { return offline_max(s) }
+    if op == 32 { return offline_rate(s) }
+    if op == 33 { return checkpoint(s, a) }
+    if op == 34 { return rings_for(s, a) }
+    if op == 35 && a <= Count { return supply_rate(s, a) }
+    if op == 36 { return if demand(s, a) { 1 } else { 0 } }
+    if op == 37 && a <= Count { return arm_for(s, a) }
+    if op == 38 && a < Parts && b < Parts { return if refundable(s, a, b) { 1 } else { 0 } }
+    if op == 39 && a <= Count && b <= Count {
+        let e = fleet(s, a, b)
+        return travel(s, a, b, e, lo(s[ix(a) + Queue], spaces(s, a, b, e)))
+    }
+    if op == 40 && a >= 1 && a <= 12 { return (a - 1) / 3 * 3 + 2 }
+    if op == 40 && a >= 13 && a <= 18 { return Count }
+    if op == 41 { return expected(s) }
+    if op == 42 { return if has(s, Chalk) { s[NextOrder] } else { 0 } }
+    if op == 43 { return kit_price(s, a) }
+    if op == 44 { return if kit_part(s, a, b) { 1 } else { 0 } }
+    if op == 45 { return batch_price(s, a, b) }
+    if op == 46 { return post_goal(s) }
+    if op == 47 { return post_count(s) }
+    -1
+}

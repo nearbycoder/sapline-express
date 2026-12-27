@@ -1,0 +1,533 @@
+{
+  "title": "Sapline Express",
+  "upgrades": [
+    {
+      "id": "Boiler",
+      "branch": "Motive power",
+      "name": "Copper boiler",
+      "description": "All engines gain 20 speed points. A local starts at 100."
+    },
+    {
+      "id": "Swift",
+      "branch": "Motive power",
+      "name": "Red swift",
+      "description": "Unlock the Swift. +72 speed, one less space, instant reload on short runs."
+    },
+    {
+      "id": "Couple",
+      "branch": "Motive power",
+      "name": "Double coupling",
+      "description": "Add one wagon space to every train."
+    },
+    {
+      "id": "Needle",
+      "branch": "Motive power",
+      "name": "Needle valves",
+      "description": "Lines up to 220 paces gain 36 speed. Short hops shine."
+    },
+    {
+      "id": "Bison",
+      "branch": "Motive power",
+      "name": "Iron bison",
+      "description": "Unlock the Bison. Four more spaces at a cost of 25 speed."
+    },
+    {
+      "id": "Wheel",
+      "branch": "Motive power",
+      "name": "Flywheel",
+      "description": "Every third departure runs at 60 extra speed, including its return."
+    },
+    {
+      "id": "Banking",
+      "branch": "Motive power",
+      "name": "Banking engine",
+      "description": "A Bison carrying at least five gains 50 speed."
+    },
+    {
+      "id": "Courier",
+      "branch": "Motive power",
+      "name": "Leaf courier",
+      "description": "Unlock the Courier. +48 speed and +55% fares on long runs."
+    },
+    {
+      "id": "Bellows",
+      "branch": "Motive power",
+      "name": "Bellows tender",
+      "description": "Full trains return in half the time."
+    },
+    {
+      "id": "Racing",
+      "branch": "Motive power",
+      "name": "Racing plates",
+      "description": "A Swift finishing a short trip earns 3 sap per crate at either end of a transfer."
+    },
+    {
+      "id": "Firebox",
+      "branch": "Motive power",
+      "name": "Winter firebox",
+      "description": "Add two spaces and ignore the speed penalty from winter frost."
+    },
+    {
+      "id": "Fork",
+      "branch": "Switchbox",
+      "name": "Forked tongue",
+      "description": "Lay a second track at any stop. Flip its lever to choose the next departure."
+    },
+    {
+      "id": "Tick",
+      "branch": "Switchbox",
+      "name": "Tick-tock",
+      "description": "Alternate the two tracks on every trip with the 1:1 schedule."
+    },
+    {
+      "id": "Ghost",
+      "branch": "Switchbox",
+      "name": "Night signal",
+      "description": "Turn on ghost routes to see where the next train will go and how long it takes."
+    },
+    {
+      "id": "Ratio",
+      "branch": "Switchbox",
+      "name": "Long-short",
+      "description": "Unlock a 2:1 schedule. Two trips on the main, one on the siding."
+    },
+    {
+      "id": "Quiet",
+      "branch": "Switchbox",
+      "name": "Queue reader",
+      "description": "Unlock the Clear schedule. Each train picks the quieter platform."
+    },
+    {
+      "id": "Clockwork",
+      "branch": "Switchbox",
+      "name": "Water clock",
+      "description": "Flip both ways on the 10-second clock, even if a train is still out."
+    },
+    {
+      "id": "Divert",
+      "branch": "Switchbox",
+      "name": "Red flag",
+      "description": "Divert a train from a crowded stop to a clearer siding, even on manual."
+    },
+    {
+      "id": "Architect",
+      "branch": "Switchbox",
+      "name": "Brass relay",
+      "description": "Turn on auto-routing. Each new bud connects to a nearby open station."
+    },
+    {
+      "id": "Dividend",
+      "branch": "Switchbox",
+      "name": "Split dividend",
+      "description": "Earn 5 sap whenever a train takes a different arm from last time."
+    },
+    {
+      "id": "Linkage",
+      "branch": "Switchbox",
+      "name": "Bell linkage",
+      "description": "Unlock the Rush schedule. Take the siding during a bell rush and the main otherwise."
+    },
+    {
+      "id": "Yardmaster",
+      "branch": "Switchbox",
+      "name": "Yardmaster",
+      "description": "Turn on auto-fleet to pick an engine by cargo, distance and queue at departure."
+    },
+    {
+      "id": "Oak",
+      "branch": "Track & timber",
+      "name": "Oak sleepers",
+      "description": "Extend ordinary track from 280 to 330 paces."
+    },
+    {
+      "id": "Bridge",
+      "branch": "Track & timber",
+      "name": "High trestle",
+      "description": "Enable bridge construction across gaps up to 530 paces."
+    },
+    {
+      "id": "Brass",
+      "branch": "Track & timber",
+      "name": "Brass rail",
+      "description": "All ordinary track grants 15 speed points."
+    },
+    {
+      "id": "Cables",
+      "branch": "Track & timber",
+      "name": "Span cables",
+      "description": "Each bridge can carry two more spaces per train."
+    },
+    {
+      "id": "Tunnel",
+      "branch": "Track & timber",
+      "name": "Graft tunnel",
+      "description": "Convert a station to express tunnels. Cross any gap at two thirds of its length."
+    },
+    {
+      "id": "Viaduct",
+      "branch": "Track & timber",
+      "name": "Crown viaduct",
+      "description": "Build trestles of any length. Long trestles add 24 speed."
+    },
+    {
+      "id": "Lining",
+      "branch": "Track & timber",
+      "name": "Root lining",
+      "description": "Tunnels cross in half the original distance. Steam glows blue inside."
+    },
+    {
+      "id": "Toll",
+      "branch": "Track & timber",
+      "name": "Toll house",
+      "description": "Earn 4 sap per crate crossing a bridge, even on transfers."
+    },
+    {
+      "id": "Lift",
+      "branch": "Track & timber",
+      "name": "Ballast lift",
+      "description": "Tunnel trains always return empty in 12 ticks."
+    },
+    {
+      "id": "View",
+      "branch": "Track & timber",
+      "name": "Canopy view",
+      "description": "Bridge trains carrying beetles pay an extra 8 sap per passenger."
+    },
+    {
+      "id": "Echo",
+      "branch": "Track & timber",
+      "name": "Echo bore",
+      "description": "Every fourth tunnel arrival pays an echo fare of 10 sap per crate."
+    },
+    {
+      "id": "Plank",
+      "branch": "Platforms",
+      "name": "Wide planks",
+      "description": "Expand every waiting platform from 8 to 14 spaces."
+    },
+    {
+      "id": "Pack",
+      "branch": "Platforms",
+      "name": "Parcel shelf",
+      "description": "Unlock Full dispatch. Wait up to four seconds for a full load."
+    },
+    {
+      "id": "Sort",
+      "branch": "Platforms",
+      "name": "Mail sorter",
+      "description": "Unlock Transfer dispatch. Forward connecting customers first."
+    },
+    {
+      "id": "Crane",
+      "branch": "Platforms",
+      "name": "Loading crane",
+      "description": "Cut depot loading time from 14 ticks to 5."
+    },
+    {
+      "id": "Green",
+      "branch": "Platforms",
+      "name": "Green ticket",
+      "description": "Unlock Local dispatch. Serve the origin station first."
+    },
+    {
+      "id": "Relief",
+      "branch": "Platforms",
+      "name": "Rush platform",
+      "description": "At 8 waiting, add two spaces and leave immediately."
+    },
+    {
+      "id": "Gold",
+      "branch": "Platforms",
+      "name": "Gold ticket",
+      "description": "Unlock Market dispatch. Load today's favourite first."
+    },
+    {
+      "id": "Loft",
+      "branch": "Platforms",
+      "name": "Freight loft",
+      "description": "Double each platform's space. More room for long routes."
+    },
+    {
+      "id": "Through",
+      "branch": "Platforms",
+      "name": "Through fare",
+      "description": "Pay 4 sap on each crate transferred between platforms."
+    },
+    {
+      "id": "CargoLift",
+      "branch": "Platforms",
+      "name": "Luggage lift",
+      "description": "Trains feeding other stations travel back at double speed."
+    },
+    {
+      "id": "Mixed",
+      "branch": "Platforms",
+      "name": "Mixed carriage",
+      "description": "Earn 9 extra sap for each distinct origin in a mixed train reaching home."
+    },
+    {
+      "id": "Honey",
+      "branch": "Market",
+      "name": "Honey scales",
+      "description": "Increase the price of every sap barrel by 3."
+    },
+    {
+      "id": "Chalk",
+      "branch": "Market",
+      "name": "Market chalk",
+      "description": "Forecast the next cargo in demand, 30 seconds ahead."
+    },
+    {
+      "id": "Seat",
+      "branch": "Market",
+      "name": "Window seats",
+      "description": "Hollow residents pay 4 more sap each."
+    },
+    {
+      "id": "Offer",
+      "branch": "Market",
+      "name": "Counteroffer",
+      "description": "Ring the market bell to bring the next demand forward once per cycle."
+    },
+    {
+      "id": "Press",
+      "branch": "Market",
+      "name": "Cider press",
+      "description": "Apples pay 5 extra sap. Apple stations fill 35% faster."
+    },
+    {
+      "id": "Premium",
+      "branch": "Market",
+      "name": "Gold rush",
+      "description": "Lift the market premium from +75% to +150%."
+    },
+    {
+      "id": "Check",
+      "branch": "Market",
+      "name": "Rain check",
+      "description": "Each rain delivery doubles apple income for the next 12 seconds."
+    },
+    {
+      "id": "Pair",
+      "branch": "Market",
+      "name": "Pair of the day",
+      "description": "Yesterday's demand stays hot for the first 15 seconds of each new market."
+    },
+    {
+      "id": "Picnic",
+      "branch": "Market",
+      "name": "Food hamper",
+      "description": "Apple and hollow shipments in the same train pay a 40 sap picnic bonus."
+    },
+    {
+      "id": "Futures",
+      "branch": "Market",
+      "name": "Futures",
+      "description": "Pay a 12 sap advance per load of the next demand in its final five seconds."
+    },
+    {
+      "id": "Charter",
+      "branch": "Market",
+      "name": "Royal charter",
+      "description": "Each shipment of all six cargo kinds earns a 400 sap set bonus, then resets."
+    },
+    {
+      "id": "Garden",
+      "branch": "Wild neighbours",
+      "name": "Garden beds",
+      "description": "Every hollow and orchard produces 25% faster."
+    },
+    {
+      "id": "Porter",
+      "branch": "Wild neighbours",
+      "name": "Beetle porter",
+      "description": "Unlock the Porter. Two extra spaces and +40 speed at beetle stops."
+    },
+    {
+      "id": "Rain",
+      "branch": "Wild neighbours",
+      "name": "Rain barrels",
+      "description": "Rain depots fill 40% faster. Water pays 3 more sap."
+    },
+    {
+      "id": "Boots",
+      "branch": "Wild neighbours",
+      "name": "Six little boots",
+      "description": "Beetle fares rise by 6 and beetle platforms fill twice as fast."
+    },
+    {
+      "id": "Basket",
+      "branch": "Wild neighbours",
+      "name": "Pollen baskets",
+      "description": "Every refill at a flower brings two loads of pollen instead of one."
+    },
+    {
+      "id": "Friends",
+      "branch": "Wild neighbours",
+      "name": "Firefly friends",
+      "description": "A Porter picks up a tip of 8 sap for every beetle or resident aboard."
+    },
+    {
+      "id": "Dew",
+      "branch": "Wild neighbours",
+      "name": "Morning dew",
+      "description": "Deliver pollen to speed rain and sap production by 70% for 10 seconds."
+    },
+    {
+      "id": "Moth",
+      "branch": "Wild neighbours",
+      "name": "Moth lantern",
+      "description": "A beetle delivered home shaves 1 second off the whistle cooldown."
+    },
+    {
+      "id": "Nectar",
+      "branch": "Wild neighbours",
+      "name": "Wildflower path",
+      "description": "Porters collect nectar at every flower. +4 spaces and +35 speed there."
+    },
+    {
+      "id": "Colony",
+      "branch": "Wild neighbours",
+      "name": "Colony car",
+      "description": "Porters dispatch with at least six spaces. A full one earns 35 sap."
+    },
+    {
+      "id": "Bloom",
+      "branch": "Wild neighbours",
+      "name": "Pollination",
+      "description": "Pollen delivery instantly creates two new apples at every connected orchard."
+    },
+    {
+      "id": "Lark",
+      "branch": "Bell tower",
+      "name": "Lark whistle",
+      "description": "A whistle rush lasts 12 seconds instead of 8."
+    },
+    {
+      "id": "Keeper",
+      "branch": "Bell tower",
+      "name": "Bell keeper",
+      "description": "Let Oren ring the whistle automatically whenever it is ready."
+    },
+    {
+      "id": "Tea",
+      "branch": "Bell tower",
+      "name": "Tea break",
+      "description": "Ring to restock one local load at each connected stop."
+    },
+    {
+      "id": "Chime",
+      "branch": "Bell tower",
+      "name": "Twin chimes",
+      "description": "Reduce the whistle cycle from 40 to 30 seconds."
+    },
+    {
+      "id": "Amber",
+      "branch": "Bell tower",
+      "name": "Amber whistle",
+      "description": "A rush adds 70% to home fares as well as speed."
+    },
+    {
+      "id": "Encore",
+      "branch": "Bell tower",
+      "name": "Echoing call",
+      "description": "Every third whistle extends its own rush by 7 seconds."
+    },
+    {
+      "id": "Watch",
+      "branch": "Bell tower",
+      "name": "Pocket watch",
+      "description": "Whistling during a service adds 2 seconds to the deadline."
+    },
+    {
+      "id": "Chorus",
+      "branch": "Bell tower",
+      "name": "Station chorus",
+      "description": "When the bell rings all docked trains leave without a loading delay."
+    },
+    {
+      "id": "Wind",
+      "branch": "Bell tower",
+      "name": "Tailwind",
+      "description": "Trains leaving in a rush carry two extra spaces."
+    },
+    {
+      "id": "Dawn",
+      "branch": "Bell tower",
+      "name": "Dawn peal",
+      "description": "Start each new season or special service with a free 15-second rush."
+    },
+    {
+      "id": "Band",
+      "branch": "Bell tower",
+      "name": "Bronze band",
+      "description": "Whistles accelerate trains by 65% instead of 35% during a rush."
+    },
+    {
+      "id": "Wax",
+      "branch": "Heartwood",
+      "name": "Wax seal",
+      "description": "Claim 50% extra prize sap for special services."
+    },
+    {
+      "id": "Sapwood",
+      "branch": "Heartwood",
+      "name": "Sapwood",
+      "description": "Sap stations produce 45% faster."
+    },
+    {
+      "id": "Night",
+      "branch": "Heartwood",
+      "name": "Night mail",
+      "description": "Offline trains work at half speed instead of one quarter."
+    },
+    {
+      "id": "Polish",
+      "branch": "Heartwood",
+      "name": "Ring polish",
+      "description": "Each permanent ring adds 10 more speed points to all trains."
+    },
+    {
+      "id": "HistoryCar",
+      "branch": "Heartwood",
+      "name": "Old timetable",
+      "description": "The winning station of each ring adds two more spaces to its trains."
+    },
+    {
+      "id": "Restful",
+      "branch": "Heartwood",
+      "name": "Long rest",
+      "description": "Raise the offline cap from two to four hours."
+    },
+    {
+      "id": "Grain",
+      "branch": "Heartwood",
+      "name": "Cross grain",
+      "description": "Gain 40 speed on routes ending at a ring winner."
+    },
+    {
+      "id": "Inlay",
+      "branch": "Heartwood",
+      "name": "Amber inlay",
+      "description": "Deliveries from a ring winner pay an extra 12 sap per load."
+    },
+    {
+      "id": "Sleeper",
+      "branch": "Heartwood",
+      "name": "Late sleeper",
+      "description": "Cut the time it takes to produce any local cargo by a fifth."
+    },
+    {
+      "id": "Family",
+      "branch": "Heartwood",
+      "name": "Family tree",
+      "description": "Earn 20 extra sap for every permanent ring on each finished service or full arrival home."
+    },
+    {
+      "id": "Glass",
+      "branch": "Heartwood",
+      "name": "Golden leaf",
+      "description": "Unlock the Glasshouse. +32 speed, +1 space per ring and blossoms of steam."
+    }
+  ]
+}

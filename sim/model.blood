@@ -1,0 +1,220 @@
+// Sapline Express · the whole railway is one checked, serializable array.
+// One tick = 50 ms. All quantities are integral and bounded, including in a
+// railway left running indefinitely. This layout also drives the JS reader.
+namespace sim
+
+priv const Size: u64 = 1248
+priv const Version: i32 = 1
+priv const Limit: i32 = 900000000
+priv const Count: i32 = 12
+priv const Branches: i32 = 8
+priv const Parts: i32 = 88
+priv const Hz: i32 = 20
+
+// Global fields. scripts/bindings.mjs copies offsets to the renderer.
+priv const Format: u64 = 0
+priv const Clock: u64 = 1
+priv const Sap: u64 = 2
+priv const Earned: u64 = 3
+priv const Loads: u64 = 4
+priv const Season: u64 = 5
+priv const Phase: u64 = 6
+priv const Grown: u64 = 7
+priv const Seed: u64 = 8
+priv const SeasonLoads: u64 = 9
+priv const SeasonTime: u64 = 10
+priv const Bell: u64 = 11
+priv const Rush: u64 = 12
+priv const Order: u64 = 13
+priv const NextOrder: u64 = 14
+priv const OrderTime: u64 = 15
+priv const Won: u64 = 16
+priv const Service: u64 = 17
+priv const Work: u64 = 18
+priv const WorkTime: u64 = 19
+priv const Marks: u64 = 20
+priv const Badges: u64 = 21
+priv const Prize: u64 = 22
+priv const Oldest: u64 = 23
+priv const Purchases: u64 = 24
+priv const Pigment: u64 = 25
+priv const Override: u64 = 26
+priv const AutoBell: u64 = 27
+priv const AutoRoute: u64 = 28
+priv const AutoFleet: u64 = 29
+priv const Bonus: u64 = 31
+priv const BonusTime: u64 = 32
+priv const Cargo: u64 = 33
+priv const Via: u64 = 40
+priv const SeasonTrips: u64 = 42
+priv const Stamps: u64 = 44
+priv const Choice: u64 = 45
+priv const Stop: u64 = 46
+priv const Journey: u64 = 47
+priv const Germ: u64 = 48
+priv const Endings: u64 = 49
+priv const Challenges: u64 = 50
+priv const PlayTime: u64 = 51
+priv const Frost: u64 = 52
+priv const Assist: u64 = 53
+priv const Dispatches: u64 = 54
+priv const LongRuns: u64 = 55
+priv const FullTrains: u64 = 56
+priv const MixedLoads: u64 = 57
+priv const Runs: u64 = 58
+priv const SeasonMade: u64 = 60
+priv const FinishTime: u64 = 61
+priv const Hearts: u64 = 62
+priv const Grove: u64 = 63
+priv const Rings: u64 = 64
+priv const RingTo: u64 = 68
+priv const Tune: u64 = 72
+priv const Part: u64 = 80
+priv const History: u64 = 168
+priv const Past: u64 = 169
+priv const Book: u64 = 216
+priv const Home: u64 = 256
+priv const Stride: u64 = 72
+
+// Station record. Out and Alt encode (destination + 1), zero = no track.
+// Freight is grouped by point of origin so the last journey can collect
+// something from EVERY station even when their traffic shares a junction.
+priv const Out: u64 = 0
+priv const Alt: u64 = 1
+priv const Arm: u64 = 2
+priv const Policy: u64 = 3
+priv const Engine: u64 = 4
+priv const Rule: u64 = 5
+priv const Grade: u64 = 6
+priv const Refill: u64 = 7
+priv const Ready: u64 = 8
+priv const To: u64 = 9
+priv const Elapsed: u64 = 10
+priv const Span: u64 = 11
+priv const Return: u64 = 12
+priv const Queue: u64 = 13
+priv const Load: u64 = 14
+priv const Turn: u64 = 15
+priv const Trips: u64 = 16
+priv const Delivered: u64 = 17
+priv const Volume: u64 = 18
+priv const LastPay: u64 = 19
+priv const PaidAt: u64 = 20
+priv const Block: u64 = 21
+priv const Switches: u64 = 22
+priv const Wait: u64 = 23
+priv const Departures: u64 = 24
+priv const Freight: u64 = 26
+priv const Class: u64 = 27
+priv const Leg: u64 = 29
+priv const Blend: u64 = 30
+priv const Gate: u64 = 31
+priv const Hold: u64 = 32
+priv const Stow: u64 = 45
+priv const SeasonHome: u64 = 58
+priv const Signal: u64 = 59
+priv const Siding: u64 = 60
+priv const Chain: u64 = 61
+priv const Flush: u64 = 62
+priv const Gift: u64 = 63
+priv const Foster: u64 = 64
+priv const Flood: u64 = 65
+priv const Manifest: u64 = 66
+
+// Phases are distinct save points, including the outbound ride.
+priv const Idle: i32 = 0
+priv const Running: i32 = 1
+priv const Lanterns: i32 = 2
+priv const Boarding: i32 = 3
+priv const Outbound: i32 = 4
+priv const Planting: i32 = 5
+priv const Ending: i32 = 6
+priv const Free: i32 = 7
+
+priv fn ix(id: i32) -> u64 { Home + id.to_u64() * Stride }
+priv fn lo(a: i32, b: i32) -> i32 { if a < b { a } else { b } }
+priv fn hi(a: i32, b: i32) -> i32 { if a > b { a } else { b } }
+priv fn abs(a: i32) -> i32 { if a < 0 { -a } else { a } }
+priv fn cap(a: i32, b: i32) -> i32 { lo(Limit, a + b) }
+priv fn flag(id: i32) -> i32 { 1i32 << id }
+priv fn has(s: [i32], part: i32) -> bool { s[Part + part.to_u64()] > 0 }
+priv fn add(s: [i32], part: i32, value: i32) -> i32 {
+    if has(s, part) { value } else { 0 }
+}
+priv fn credit(mut s: [i32], amount: i32) {
+    s[Sap] = cap(s[Sap], amount)
+    s[Earned] = cap(s[Earned], amount)
+}
+priv fn connected(s: [i32], id: i32) -> bool {
+    id == 0 || (id >= 1 && id <= s[Grown] && s[ix(id) + Out] != 0)
+}
+priv fn network(s: [i32]) -> i32 {
+    let n = 0i32
+    for id in 1..=s[Grown] {
+        if connected(s, id) { n += 1 }
+    }
+    n
+}
+
+// World coordinates are independent of display size and rotation. A new
+// timetable seed bends the outer branches and swaps goods in the same act.
+priv fn pos_x(s: [i32], id: i32) -> i32 {
+    let x: i32 = match id {
+        0 => 500, 1 => 241, 2 => 660, 3 => 410, 4 => 765,
+        5 => 370, 6 => 612, 7 => 127, 8 => 883, 9 => 533,
+        10 => 239, 11 => 767, _ => 521
+    }
+    if s[Seed] == 0 || id < 3 { return x }
+    x + (s[Seed] * (11 + id * 2)) % 49 - 24
+}
+priv fn pos_y(s: [i32], id: i32) -> i32 {
+    let y: i32 = match id {
+        0 => 310, 1 => 327, 2 => 445, 3 => 161, 4 => 285,
+        5 => 463, 6 => 176, 7 => 219, 8 => 407, 9 => 535,
+        10 => 482, 11 => 117, _ => 57
+    }
+    if s[Seed] == 0 || id < 3 { return y }
+    y + (s[Seed] * (5 + id * 3)) % 35 - 17
+}
+priv fn kind(s: [i32], id: i32) -> i32 {
+    let k = id
+    if id > 3 && s[Seed] > 0 { k = id + (s[Seed] / 3) % 3 - (id - 4 + (s[Seed] / 3) % 3) / 3 * 3 + (id - 4) / 3 * 3 }
+    match k {
+        0 => 0, 1 | 11 => 1, 2 | 7 => 2, 3 | 9 => 3,
+        4 | 8 => 4, 5 | 10 => 5, _ => 6
+    }
+}
+priv fn distance(s: [i32], id: i32, dest: i32) -> i32 {
+    let x = abs(pos_x(s, id) - pos_x(s, dest))
+    let y = abs(pos_y(s, id) - pos_y(s, dest))
+    hi(x, y) + lo(x, y) * 3 / 8
+}
+priv fn count_bits(n: i32) -> i32 {
+    let total = 0i32
+    for i in 0i32..16 { if (n & flag(i)) != 0 { total += 1 } }
+    total
+}
+priv fn rings_for(s: [i32], id: i32) -> i32 {
+    let result = 0i32
+    for i in 0u64..4 { if s[Rings + i] == id { result += 1 } }
+    result
+}
+
+@export("game_size")
+pub fn game_size() -> i32 { Size.to_i32() }
+
+// Persisted specialism, optional challenge streak and heirlooms.
+// Space after the stamp album is reserved for future editions.
+priv const School: u64 = 237
+priv const Extra: u64 = 238
+priv const NextPair: u64 = 239
+priv const LastBoost: u64 = 240
+priv const Keepsakes: u64 = 241
+priv const Charm: u64 = 242
+priv const ChallengeStop: u64 = 243
+priv const Reruns: u64 = 244
+priv const SchoolChanges: u64 = 248
+priv const Letter: u64 = 245
+priv const Postmarks: u64 = 246
+priv const Paired: u64 = 247
+priv const Album: u64 = 249

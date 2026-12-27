@@ -1,0 +1,8 @@
+.work
+node_modules
+site/play/bindings.js
+site/upgrades.json
+site/fonts
+site/licenses
+package-lock.json
+art/PROMPTS.md

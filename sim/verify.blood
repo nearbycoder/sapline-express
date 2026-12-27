@@ -1,0 +1,122 @@
+// Saves are untrusted. Check ranges BEFORE using a stored value as an
+// index, shift, divisor or enum. Check every undo position too, in a
+// temporary WASM buffer supplied by the host. Never mutate the live world.
+namespace sim
+
+priv fn safe_routes(s: [i32]) -> bool {
+    for i in 1..=s[Grown] {
+        let a = ix(i)
+        let dest = s[a + Out] - 1
+        let alt = s[a + Alt] - 1
+        if dest > s[Grown] || alt > s[Grown] || dest == i || alt == i { return false }
+        if dest >= 0 && !connected(s, dest) { return false }
+        if alt >= 0 && (!has(s, Fork) || !connected(s, alt) || alt == dest || dest < 0) { return false }
+        if s[a + Arm] > 1 || (alt < 0 && s[a + Arm] != 0) { return false }
+        for g in 0i32..4 {
+            if !allowed(s, g, s[a + field(g)]) { return false }
+        }
+    }
+    for i in 1..=s[Grown] {
+        let a = ix(i)
+        if s[a + Out] > 0 && cyclic(s, i, s[a + Out] - 1) { return false }
+        if s[a + Alt] > 0 && cyclic(s, i, s[a + Alt] - 1) { return false }
+    }
+    true
+}
+priv fn plausible(s: [i32]) -> bool {
+    if s[Format] != Version || s[Clock] >= 86400000 || s[Season] > 4 || s[Phase] > Free { return false }
+    if s[Seed] > 99999 || s[Grown] < lo(Count, s[Season] * 3 + 1) || s[Grown] > stations(s) { return false }
+    if (s[Phase] >= Lanterns) != (s[Season] == 4) { return false }
+    if s[Phase] == Idle && (s[Grown] != 1 || s[Season] != 0 || s[Loads] != 0 || s[ix(1) + Out] != 1 || s[ix(1) + Queue] != 2) { return false }
+    if s[Override] > 1 || s[Gate + Home] > 600 || s[Bonus] > 240 || s[BonusTime] > 200 { return false }
+    if s[Phase] == Idle && (s[Clock] != 0 || s[PlayTime] != 0 || s[Sap] != 0 || s[Purchases] != 0 || s[History] != 0) { return false }
+    if s[Order] < 1 || s[Order] > 6 || s[NextOrder] < 1 || s[NextOrder] > 6 || s[Oldest] > 6 { return false }
+    if s[OrderTime] < 1 || s[OrderTime] > 600 || (s[Service] > stations(s) && (s[Phase] != Free || s[Service] > 18)) || s[Won] > 12 { return false }
+    if s[Prize] < -18 || s[Badges] > 524286 || s[Stamps] > 8190 || s[Marks] > 8190 || s[Hearts] > 126 { return false }
+    if s[Service] > 0 && (s[WorkTime] < 1 || s[WorkTime] > 3600 || s[Work] >= quota(s[Service])) { return false }
+    if s[Won] != 0 && ((s[Won] - 1) / 3 != s[Season] || (s[Badges] & flag(s[Won])) == 0) { return false }
+    if s[School] > 3 || s[NextPair] > 2 || s[ChallengeStop] > s[Grown] || s[Keepsakes] > 126 || s[Charm] > 6 { return false }
+    if s[Letter] > 3 || s[Album] > 14 || s[Album] % 2 != 0 { return false }
+    let limit = flag(s[Grown] + 1) - 2
+    if s[Postmarks] > limit || s[Paired] > limit || (s[Postmarks] | s[Paired]) % 2 != 0 { return false }
+    if s[Letter] != 3 && s[Paired] != 0 { return false }
+    if s[Letter] == 3 && (s[Postmarks] & s[Paired]) != s[Postmarks] { return false }
+    if (s[Letter] > 0 || s[Album] > 0) && s[Reruns] == 0 { return false }
+    if (s[Letter] == 0 || s[Phase] != Running) && (s[Postmarks] != 0 || s[Paired] != 0) { return false }
+    if s[Phase] >= Ending && s[Letter] > 0 && (s[Album] & flag(s[Letter])) == 0 { return false }
+    if s[Charm] > 0 && (s[Keepsakes] & flag(s[Charm])) == 0 { return false }
+    if s[History] > 5 || s[Assist] > 1 || s[Grove] > 3 || s[Endings] > 14 || s[Choice] > 3 { return false }
+    if s[Stop] > 4 || s[Germ] > 3 || s[Journey] > 90 || s[Bell] > 800 || s[Rush] > 600 || s[Frost] > 300 { return false }
+    if (s[Phase] >= Outbound) != (s[Choice] != 0) { return false }
+    if s[Phase] < Outbound && (s[Stop] != 0 || s[Journey] != 0 || s[Germ] != 0) { return false }
+    if s[Phase] < Lanterns && (s[Stamps] != 0 || s[Grove] != 0 || s[Endings] != 0) { return false }
+    if s[Phase] == Outbound && (s[Journey] > 60 || s[Germ] != 0) { return false }
+    if s[Phase] >= Planting && s[Stop] != 4 { return false }
+    if s[Phase] == Planting && s[Germ] == 0 && s[Journey] != 0 { return false }
+    if s[Phase] >= Ending && (s[Germ] != 3 || s[Journey] != 0 || (s[Endings] & flag(s[Choice])) == 0) { return false }
+    if s[Phase] >= Lanterns && s[Phase] < Free && s[Service] != 0 { return false }
+    if s[Phase] == Free && s[Grove] != s[Choice] { return false }
+    if ((s[Endings] | s[Keepsakes] | s[Stamps] | s[Marks] | s[Badges] | s[Hearts]) & 1) != 0 { return false }
+    if s[Phase] == Outbound && s[Stop] >= 4 { return false }
+    if s[Phase] == Planting && s[Germ] == 3 && s[Journey] == 0 { return false }
+    if s[Phase] >= Boarding && s[Phase] <= Ending && s[Stamps] != 8190 { return false }
+    if s[Phase] == Free && s[Grove] == 0 { return false }
+    for i in 0u64..4 {
+        if s[Rings + i] > s[Grown] || s[RingTo + i] > s[Grown] { return false }
+        if (i < s[Season].to_u64()) != (s[Rings + i] > 0) { return false }
+    }
+    let count = 0i32
+    for i in 0..Parts {
+        if s[Part + i.to_u64()] > 1 { return false }
+        if has(s, i) {
+            count += 1
+            if tier(i) > s[Season] || (parent(i) >= 0 && !has(s, parent(i))) { return false }
+        }
+    }
+    if s[Purchases] != count { return false }
+    for i in 0..Branches {
+        let v = s[Tune + i.to_u64()]
+        if v > 30 || (v > 0 && !has(s, i * 11 + 4)) { return false }
+    }
+    for i in 1i32..=4 {
+        let key = if i == 1 { Pigment } else { AutoBell + (i - 2).to_u64() }
+        if s[key] > 1 || (s[key] > 0 && !allowed(s, 4, i)) { return false }
+    }
+    for id in 1..=Count {
+        let a = ix(id)
+        if id > s[Grown] {
+            for cell in 0u64..Stride { if s[a + cell] != 0 { return false } }
+            continue
+        }
+        if s[a + To] > s[Grown] || s[a + Span] > 800 || s[a + Elapsed] > s[a + Span] { return false }
+        if s[a + Wait] > 80 || s[a + Blend] > 1 || s[a + PaidAt] >= 86400000 { return false }
+        if s[a + Ready] > 14 || s[a + Refill] > 8000 || s[a + Turn] > Count || s[a + Return] > 1 { return false }
+        if s[a + Class] > 5 || s[a + Freight] > 2 || s[a + Manifest] > s[Grown] || s[a + Leg] > 1200 { return false }
+        if s[a + Flush] > 1 || s[a + Foster] > 3 || s[a + Signal] > 1 { return false }
+        if s[a + Block] > 120 || s[a + Chain] > 3 || s[a + Siding] > 1 { return false }
+        let q = 0i32
+        let n = 0i32
+        for origin in 1..=Count {
+            let h = s[a + Hold + origin.to_u64()]
+            let l = s[a + Stow + origin.to_u64()]
+            if h > 96 || l > 40 || (origin > s[Grown] && h + l > 0) { return false }
+            q += h
+            n += l
+        }
+        if q != s[a + Queue] || n != s[a + Load] || q > 96 || n > 40 { return false }
+        if (n > 0) != (s[a + Span] > 0 && s[a + Return] == 0) { return false }
+    }
+    safe_routes(s)
+}
+@export("game_validate")
+pub fn game_validate(mut scratch: [i32]) -> i32 {
+    if scratch.len() != Size { return 1 }
+    for i in 0u64..Size {
+        if (scratch[i] < 0 && i != Prize) || scratch[i] > Limit { return 2 }
+    }
+    if !plausible(scratch) { return 3 }
+    while scratch[History] > 0 {
+        if undo(mut scratch) != 0 || !safe_routes(scratch) { return 4 }
+    }
+    0
+}

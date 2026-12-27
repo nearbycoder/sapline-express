@@ -1,0 +1,85 @@
+// The player can change operating philosophy at the timetable desk. Every
+// crate still delivers one unit of growth. Bonus growth NEVER creates cargo,
+// fares, service stamps or phantom travellers in the origin registers.
+namespace sim
+
+// @school Common line | Earn 1 extra growth for every 4 loads home. Any route counts.
+// @school Local circle | Earn 1 extra per load on final legs up to 220 paces. A Swift earns 2 per transferred load instead.
+// @school High freight | Earn 1 extra per load on arrivals of 4 or more. A Bison with 5 or more earns 2 per load, or 3 over a bridge.
+// @school Wild pact | Earn 1 extra per beetle or pollen load. Deliver rain, then pollen, then beetles for 16 more. Other loads keep the sequence.
+
+// Retired conductors earn one heirloom per gold service. They can wear
+// one at a time on this free line or on the next ticket from the same file.
+// @heirloom Penny post | A local or Swift returning from a trip of 220 paces or less brings a fresh load to the platform.
+// @heirloom Bobbin wheel | Changing switch arms gives that train an eight-tick return, regardless of distance.
+// @heirloom Coal stamp | A full train drops a cache of three new local loads at its departure station when it arrives.
+// @heirloom Silver punch | A transfer from a tunnel grants the receiving station a free instant-loading pass and 3 extra spaces for its next trip.
+// @heirloom May basket | Whenever rain gets home, a new local load appears at each other kind of station.
+// @heirloom Firefly jar | Every third mixed-origin arrival starts a 10-second whistle rush without using the bell.
+
+priv fn chosen(s: [i32], n: i32) -> bool { s[Charm] == n }
+priv fn expected(s: [i32]) -> i32 {
+    match s[NextPair] { 0 => 4, 1 => 6, _ => 5 }
+}
+priv fn garden(mut s: [i32], k: i32) -> i32 {
+    if s[School] == 3 && k == expected(s) {
+        s[NextPair] = (s[NextPair] + 1) % 3
+        if s[NextPair] == 0 { return 16 }
+    }
+    0
+}
+priv fn grow_by(mut s: [i32], id: i32, transferred: i32, wild: i32) {
+    let a = ix(id)
+    let qty = s[a + Load]
+    let bonus = 0i32
+    if s[Season] > 0 {
+        if s[School] == 0 { bonus = (s[SeasonLoads] % 4 + qty) / 4 }
+        if s[School] == 1 && s[a + Leg] <= 220 {
+            bonus = qty
+            if s[a + Class] == 1 { bonus += transferred }
+        }
+        if s[School] == 2 && qty >= 4 {
+            bonus = qty
+            if s[a + Class] == 2 && qty >= 5 {
+                bonus += qty
+                if s[a + Freight] == 2 { bonus += qty }
+            }
+        }
+        if s[School] == 3 { bonus = wild }
+    }
+    s[LastBoost] = bonus
+    s[a + Gift] = bonus
+    s[Extra] = cap(s[Extra], bonus)
+    s[SeasonMade] = cap(s[SeasonMade], qty + bonus)
+}
+priv fn choose_school(mut s: [i32], value: i32) -> i32 {
+    if s[Season] == 0 || value < 0 || value > 3 { return 1 }
+    if value != s[School] {
+        s[SchoolChanges] = cap(s[SchoolChanges], 1)
+        s[NextPair] = 0
+        s[School] = value
+    }
+    0
+}
+priv fn wear(mut s: [i32], value: i32) -> i32 {
+    if value < 0 || value > 6 { return 1 }
+    if value != 0 && (s[Keepsakes] & flag(value)) == 0 { return 2 }
+    s[Charm] = value
+    return 0
+}
+priv fn encore_check(mut s: [i32], id: i32, arm: i32) {
+    if s[Service] != 14 { return }
+    let a = ix(id)
+    if s[ChallengeStop] == 0 && s[a + Alt] > 0 && s[a + Siding] != arm {
+        s[ChallengeStop] = id
+    }
+    if s[ChallengeStop] == id {
+        if s[a + Alt] > 0 && s[a + Siding] != arm { progress(mut s, 14, 1) }
+        else { s[Work] = 0 }
+    }
+}
+priv fn ball(mut s: [i32], k: i32) {
+    if s[Service] != 18 || s[Rush] <= 0 { return }
+    let need = match s[Work] % 3 { 0 => 2, 1 => 5, _ => 3 }
+    if k == need { progress(mut s, 18, 1) }
+}

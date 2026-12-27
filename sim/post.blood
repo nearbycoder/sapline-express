@@ -1,0 +1,43 @@
+// Optional return tickets. A letter changes train behaviour and the stamp
+// condition on every ring. The main story uses no extra condition.
+namespace sim
+
+// @letter The relay post | Bring loads home from different origins via another station. | Each relayed load pays 8 more sap. | Route Honeytap through Pippin. A stamp belongs to the sender when the load reaches Heartwood. | A letter reached me today with seven sets of handwriting. Every conductor had written a little hello under the last. I saved a space for yours.
+// @letter Whistle choir | Deliver loads from different origins during a whistle rush. | A new stamp adds a second to the rush. | Whistle just before several trains reach home. The bell keeper can do it too. | We timed the whistles so well that a robin flew in from the other side of the hill and sang the next note. You ought to have heard Oren try to answer.
+// @letter Parcel pairs | Send two full trains from each of several different platforms. | A full train returns in at most 0.6 seconds. | Try a Swift and Full dispatch. Feed a small engine from another station or return spare wagons. | My second parcel arrived before I had untied the first. It was the other end of a very long scarf. I’ve looped it round the smallest branch.
+
+priv fn carrying(s: [i32], letter: i32) -> bool {
+    s[Phase] == Running && s[Letter] == letter
+}
+priv fn post_goal(s: [i32]) -> i32 {
+    if s[Letter] == 0 || s[Season] > 3 { return 0 }
+    if s[Letter] == 1 { return 1 + 2 * s[Season] }
+    if s[Letter] == 2 { return 2 + 2 * s[Season] }
+    hi(1, s[Season] * 2)
+}
+priv fn post_count(s: [i32]) -> i32 { count_bits(s[Postmarks]) }
+
+priv fn post_home(mut s: [i32], origin: i32, from: i32, amount: i32) -> i32 {
+    if carrying(s, 1) && origin != from {
+        s[Postmarks] |= flag(origin)
+        return 8 * amount
+    }
+    if carrying(s, 2) && s[Rush] > 0 && (s[Postmarks] & flag(origin)) == 0 {
+        s[Postmarks] |= flag(origin)
+        s[Rush] = lo(600, s[Rush] + Hz)
+    }
+    0
+}
+priv fn post_full(mut s: [i32], id: i32) {
+    if !carrying(s, 3) { return }
+    let mark = flag(id)
+    if (s[Paired] & mark) != 0 { s[Postmarks] |= mark }
+    s[Paired] |= mark
+}
+priv fn put_away(mut s: [i32]) -> i32 {
+    if s[Phase] != Running || s[Letter] == 0 { return 1 }
+    s[Letter] = 0
+    s[Postmarks] = 0
+    s[Paired] = 0
+    0
+}
