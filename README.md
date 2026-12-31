@@ -55,7 +55,7 @@ Open [the local station](http://127.0.0.1:43172/sapline-express/) or [play direc
 
 ## Build and test
 
-The release was built with Blood **0.0.24**, Node 26 and Bash on Linux. Use the [Blood toolchain](https://github.com/anomalyco/blood) at `~/.blood/toolchains/v0.0.24/blood`, put `blood` on PATH or set `BLOOD` to the executable’s absolute path. The compiler needs its wasm32 backend and linker. The build keeps caches under `.work/cache` by default.
+The original release was built with Blood **0.0.24**, Node 26 and Bash on Linux. For the current build, use [Blood 0.0.28](https://github.com/anomalyco/blood/releases/tag/v0.0.28) at `~/.blood/toolchains/v0.0.28/blood`, put `blood` on PATH or set `BLOOD` to the executable’s absolute path. The compiler needs its wasm32 backend and linker. The build keeps caches under `.work/cache` by default.
 
 ```sh
 npm ci
